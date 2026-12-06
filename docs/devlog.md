@@ -11,6 +11,8 @@
 ### Decisões tomadas
 - Usar a branch `main` como branch principal.
 - Publicar o repositório como público no GitHub.
+- Fintech fictícia: **Vereda** (perfil: conta digital, Pix e cartão de crédito).
+- **Prumo**: copiloto interno de atendimento da Vereda.
 
 ### Pendências
-- Iniciar a v0: definir o nome da fintech fictícia e configurar o ambiente Python.
+- Iniciar a v0: configurar o ambiente Python.

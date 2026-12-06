@@ -1,7 +1,7 @@
 # Regras do projeto Prumo
 
 ## Contexto
-Prumo é o projeto de portfólio do David: um copiloto de atendimento para uma fintech fictícia, construído em versões (v0 a v5), conforme o PDI. A fintech é tratada como cliente real.
+Prumo é o projeto de portfólio do David: um copiloto de atendimento para a Vereda, uma fintech fictícia de conta digital, Pix e cartão de crédito, construído em versões (v0 a v5), conforme o PDI. A fintech é tratada como cliente real.
 
 Versões:
 - v0: fundamentos de Python, pandas e SQL (SQLite)

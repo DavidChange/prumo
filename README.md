@@ -1,6 +1,6 @@
 # Prumo
 
-Copiloto de atendimento para uma fintech fictícia, construído em versões (v0 a v5).
+Prumo é o copiloto interno de atendimento da Vereda, uma fintech fictícia de conta digital, Pix e cartão de crédito.
 
 ## Versões
 
