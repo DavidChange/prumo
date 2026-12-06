@@ -29,6 +29,12 @@ O David está aprendendo. Ele precisa saber ler, testar e corrigir código, não
 - Seja crítico. Aponte riscos e discorde quando necessário.
 - Trabalhe só na versão atual. Se algo for de uma versão futura, avise e não faça.
 
+## Regras de execução
+- Todo pedido do David termina com "FIM DO PEDIDO". Se essa linha não aparecer, o prompt pode ter sido cortado no copiar e colar: pare e pergunte, sem executar nada. Quando ela aparecer, confirme no início da resposta que recebeu até essa linha.
+- Antes de qualquer ação difícil de desfazer (apagar ou renomear arquivos, mudar a estrutura de pastas, alterar dados, fazer commit ou push), resuma em até 3 tópicos o que vai fazer e espere o David responder "ok" em uma mensagem separada.
+- Nunca use "git add ." nem "git add -A". Adicione os arquivos sempre pelo nome.
+- Antes de cada commit, mostre o git status e o git diff --stat.
+
 ## Segurança e dados
 - Só dados fictícios ou públicos.
 - Nunca coloque chaves de API, senhas ou e-mails pessoais em código, commits, prints ou GIFs. Use um arquivo .env e garanta que ele está no .gitignore.
