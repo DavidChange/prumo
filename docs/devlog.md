@@ -42,6 +42,8 @@
 - Criação do `src/carregar_banco.py`: lê `data/tickets.csv` com pandas e grava na tabela `tickets` do banco SQLite `data/prumo.db`, com conferências em SQL no final (200 linhas, 8 `NULL` em `data_resolucao`, nenhum `''` nem `'nan'`).
 - Script executado duas vezes a partir da raiz e uma vez a partir de `src/`: 200 linhas nas três execuções.
 - `*.db` adicionado ao `.gitignore`.
+- Pergunta 1 da v0 (volume por tema) respondida em SQL: pix 72, cartao 53, conta 42, contestacao_fraude 33. Soma = 200, igual ao total da tabela; o total do pix conferido por um segundo caminho (`COUNT(*)` com `WHERE tema = 'pix'` = 72).
+- Consulta registrada em `sql/p1_volume_por_tema.sql`.
 
 ### Decisões tomadas
 - Definir a regra de reincidência por data de calendário (0 a 30 dias, ignorando a hora), registrada na pergunta 6 do `docs/v0/problema_e_escopo.md`.
@@ -51,7 +53,8 @@
 - Carga idempotente (`DROP TABLE IF EXISTS` + `CREATE TABLE`) e sem limpeza: nenhuma linha corrigida ou descartada, para preservar os casos plantados.
 - Sem transação explícita e sem `CHECK`: código simples; quem aponta problemas nos dados são as consultas.
 - `data/prumo.db` fora do Git, porque é gerado a partir do CSV.
+- Uma consulta SQL por arquivo, na pasta `sql/`, com o número da pergunta no nome (`p1_`, `p2_`...).
 
 ### Pendências
-- David explicar o `src/carregar_banco.py` com as próprias palavras e fazer o exercício de quebrar e consertar.
-- Escrever as primeiras consultas SQL das perguntas de negócio da v0 e conferir contra o oráculo.
+- David explicar o `src/carregar_banco.py` com as próprias palavras.
+- Escrever as consultas das perguntas 2 a 6 da v0 e conferir contra o oráculo.
