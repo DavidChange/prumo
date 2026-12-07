@@ -32,3 +32,17 @@
 ### Pendências
 - Criar o CSV fictício de tickets seguindo os requisitos da seção 3 do `docs/v0/problema_e_escopo.md`.
 - Entender o que é o .venv e como ativá-lo e desativá-lo no terminal.
+
+## 07/12/2026
+
+### O que foi feito
+- Criação do `src/gerar_tickets.py` (semente fixa `42`, 180 tickets base + 20 casos plantados em `CLI-901` a `CLI-915`, 20% dos tickets base fora do SLA e validação de coerência com `ValueError` antes de salvar).
+- Script executado pelo David no terminal, gerando `data/tickets.csv` (200 tickets) e o oráculo `data/casos_plantados.md`.
+- Conferência manual do caso de borda `CLI-903` contra o oráculo (30 dias de calendário entre as aberturas, reincidente em `conta` — resultado bateu).
+
+### Decisões tomadas
+- Definir a regra de reincidência por data de calendário (0 a 30 dias, ignorando a hora), registrada na pergunta 6 do `docs/v0/problema_e_escopo.md`.
+- Listar no `data/casos_plantados.md` apenas o resultado esperado por caso individual (sem totais por pergunta).
+
+### Pendências
+- Criar o banco SQLite a partir do `data/tickets.csv`.

@@ -35,7 +35,7 @@ Na rotina de atendimento bancário, a gestão cobra principalmente dois indicado
      - **Baixa:** até **72 horas corridas**
    - **Regra de cálculo do SLA:** um ticket está fora do SLA se (a) foi resolvido e o tempo entre abertura e resolução passou do SLA da sua prioridade, ou (b) ainda está aberto e o prazo do SLA venceu antes da data de corte. Tickets abertos ainda dentro do prazo não entram na conta.
 6. **Reincidência por cliente e por tema:** quais clientes abriram **2 ou mais tickets sobre o mesmo tema em até 30 dias**? E qual a **taxa de reincidência por tema**?
-   - A janela de 30 dias conta a partir da **data de abertura** do ticket anterior do mesmo cliente no mesmo tema.
+   - A janela de 30 dias conta por **data de calendário**, ignorando a hora: um ticket é reincidente se a data de abertura dele menos a data de abertura do ticket anterior do mesmo cliente no mesmo tema for de **0 a 30 dias** (30 dias = reincidente; 31 dias = não reincidente).
    - A taxa de reincidência por tema mede, entre os clientes que abriram chamado naquele tema, qual porcentagem voltou a abrir outro chamado no mesmo tema em até 30 dias.
    - **Nota de limitação:** tickets abertos nos últimos 30 dias antes da data de corte ainda não tiveram tempo de reincidir, então a taxa desse período tende a sair subestimada.
 
@@ -55,7 +55,7 @@ Os dados serão 100% fictícios (nenhum dado real de cliente) e serão criados n
 - `data_resolucao`: data/hora de resolução do ticket (**vazia** quando `status` for `aberto`)
 
 **Data de corte fixa:**
-- A análise usará uma **data de corte** fixa correspondente ao último dia do período coberto pelos dados fictícios (a data exata será definida quando o CSV for criado). Todos os cálculos que dependem de "hoje" usam essa data, para garantir resultados reproduzíveis.
+- A data de corte é 2026-11-30 23:59:59, último instante do período coberto pelos dados fictícios (2026-09-01 a 2026-11-30). Todos os cálculos que dependem de "hoje" usam essa data, para garantir resultados reproduzíveis.
 
 **Requisitos de cenário para testar as análises:**
 - Parte dos clientes precisa ter **tickets repetidos no mesmo tema em até 30 dias**, para que a pergunta 6 (reincidência) tenha casos reais para medir.
