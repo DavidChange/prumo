@@ -48,6 +48,8 @@
 - Consulta registrada em `sql/p2_volume_por_semana.sql`.
 - Pergunta 3 da v0 (fila por status e prioridade) respondida em SQL: 8 abertos de 200 (4%), sendo alta 3, media 2 e baixa 3; resolvidos: alta 84, media 64, baixa 44. Soma = 200; total de abertos igual ao de `data_resolucao IS NULL` (8); os 7 abertos do oráculo conferidos um a um, com a prioridade certa (o oitavo, `TKT-0200`, é um ticket base).
 - Consulta registrada em `sql/p3_fila_status_prioridade.sql`.
+- Pergunta 4 da v0 (tempo de resolução por tema, horas corridas, só resolvidos) respondida: medianas de conta 24,4h, pix 17,6h, cartao 15,6h e contestacao_fraude 12,3h; médias de 39,6h, 30,5h, 35,5h e 33,4h. 192 tickets resolvidos; conferências: total igual ao do banco, nenhuma hora vazia ou negativa, e os 3 casos extremos do oráculo conferidos (TKT-0024 360h, TKT-0075 480h, TKT-0086 240h).
+- Consulta em `sql/p4_horas_resolucao.sql` e cálculo em `src/p4_mediana_resolucao.py`.
 
 ### Decisões tomadas
 - Definir a regra de reincidência por data de calendário (0 a 30 dias, ignorando a hora), registrada na pergunta 6 do `docs/v0/problema_e_escopo.md`.
@@ -61,7 +63,10 @@
 - Semana começando na segunda-feira (ISO 8601), identificada pela data dessa segunda.
 - Primeira semana (6 dias) e última (1 dia) mantidas no resultado e marcadas como incompletas, para não serem lidas como queda de volume.
 - Prioridades ordenadas por urgência (alta, media, baixa) com `CASE`, e não em ordem alfabética.
+- Horas calculadas no SQL (`julianday` × 24) e mediana calculada no pandas, porque o SQLite não tem função de mediana.
+- Arredondamento só no resultado final: arredondar as horas antes da mediana mudava o resultado em até 0,1h.
+- Média mostrada ao lado da mediana: a média fica acima da mediana em todos os temas, inclusive em conta, que não tem caso extremo plantado. Os casos extremos aumentam a diferença, mas não a explicam sozinhos.
 
 ### Pendências
 - David explicar o `src/carregar_banco.py` com as próprias palavras.
-- Escrever as consultas das perguntas 4 a 6 da v0 e conferir contra o oráculo.
+- Escrever as consultas das perguntas 5 e 6 da v0 e conferir contra o oráculo.
