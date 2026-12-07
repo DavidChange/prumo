@@ -39,10 +39,19 @@
 - Criação do `src/gerar_tickets.py` (semente fixa `42`, 180 tickets base + 20 casos plantados em `CLI-901` a `CLI-915`, 20% dos tickets base fora do SLA e validação de coerência com `ValueError` antes de salvar).
 - Script executado pelo David no terminal, gerando `data/tickets.csv` (200 tickets) e o oráculo `data/casos_plantados.md`.
 - Conferência manual do caso de borda `CLI-903` contra o oráculo (30 dias de calendário entre as aberturas, reincidente em `conta` — resultado bateu).
+- Criação do `src/carregar_banco.py`: lê `data/tickets.csv` com pandas e grava na tabela `tickets` do banco SQLite `data/prumo.db`, com conferências em SQL no final (200 linhas, 8 `NULL` em `data_resolucao`, nenhum `''` nem `'nan'`).
+- Script executado duas vezes a partir da raiz e uma vez a partir de `src/`: 200 linhas nas três execuções.
+- `*.db` adicionado ao `.gitignore`.
 
 ### Decisões tomadas
 - Definir a regra de reincidência por data de calendário (0 a 30 dias, ignorando a hora), registrada na pergunta 6 do `docs/v0/problema_e_escopo.md`.
 - Listar no `data/casos_plantados.md` apenas o resultado esperado por caso individual (sem totais por pergunta).
+- Esquema escrito à mão com `CREATE TABLE`: 8 colunas `TEXT`, `ticket_id` como `NOT NULL PRIMARY KEY` e só `data_resolucao` aceitando `NULL` (8 tickets abertos).
+- Datas guardadas como texto `YYYY-MM-DD HH:MM:SS`, para a ordem do texto ser a ordem do tempo.
+- Carga idempotente (`DROP TABLE IF EXISTS` + `CREATE TABLE`) e sem limpeza: nenhuma linha corrigida ou descartada, para preservar os casos plantados.
+- Sem transação explícita e sem `CHECK`: código simples; quem aponta problemas nos dados são as consultas.
+- `data/prumo.db` fora do Git, porque é gerado a partir do CSV.
 
 ### Pendências
-- Criar o banco SQLite a partir do `data/tickets.csv`.
+- David explicar o `src/carregar_banco.py` com as próprias palavras e fazer o exercício de quebrar e consertar.
+- Escrever as primeiras consultas SQL das perguntas de negócio da v0 e conferir contra o oráculo.
