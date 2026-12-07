@@ -44,6 +44,8 @@
 - `*.db` adicionado ao `.gitignore`.
 - Pergunta 1 da v0 (volume por tema) respondida em SQL: pix 72, cartao 53, conta 42, contestacao_fraude 33. Soma = 200, igual ao total da tabela; o total do pix conferido por um segundo caminho (`COUNT(*)` com `WHERE tema = 'pix'` = 72).
 - Consulta registrada em `sql/p1_volume_por_tema.sql`.
+- Pergunta 2 da v0 (volume por semana) respondida em SQL: 14 semanas, média de 15,5 tickets nas 12 semanas completas (mínimo 10, máximo 19). Soma = 200; a semana de 2026-09-07 conferida por um segundo caminho (`BETWEEN` do primeiro ao último segundo da semana = 16).
+- Consulta registrada em `sql/p2_volume_por_semana.sql`.
 
 ### Decisões tomadas
 - Definir a regra de reincidência por data de calendário (0 a 30 dias, ignorando a hora), registrada na pergunta 6 do `docs/v0/problema_e_escopo.md`.
@@ -54,7 +56,9 @@
 - Sem transação explícita e sem `CHECK`: código simples; quem aponta problemas nos dados são as consultas.
 - `data/prumo.db` fora do Git, porque é gerado a partir do CSV.
 - Uma consulta SQL por arquivo, na pasta `sql/`, com o número da pergunta no nome (`p1_`, `p2_`...).
+- Semana começando na segunda-feira (ISO 8601), identificada pela data dessa segunda.
+- Primeira semana (6 dias) e última (1 dia) mantidas no resultado e marcadas como incompletas, para não serem lidas como queda de volume.
 
 ### Pendências
 - David explicar o `src/carregar_banco.py` com as próprias palavras.
-- Escrever as consultas das perguntas 2 a 6 da v0 e conferir contra o oráculo.
+- Escrever as consultas das perguntas 3 a 6 da v0 e conferir contra o oráculo.
