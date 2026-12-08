@@ -70,3 +70,20 @@
 ### Pendências
 - David explicar o `src/carregar_banco.py` com as próprias palavras.
 - Escrever as consultas das perguntas 5 e 6 da v0 e conferir contra o oráculo.
+
+## 08/12/2026
+
+### O que foi feito
+- David explicou por escrito, passo a passo, o `src/carregar_banco.py`.
+- Pergunta 5 da v0 (porcentagem fora do SLA por tema) respondida em SQL: 17,9% fora no total (35 de 196); conta 22,0% (9 de 41), pix 19,7% (14 de 71), contestacao_fraude 18,2% (6 de 33) e cartao 11,8% (6 de 51).
+- Conferências: os 11 casos do oráculo com a situação certa (3 resolvidos fora, 1 resolvido dentro, 4 abertos vencidos e 3 abertos no prazo) e o resultado por tema igual a um cálculo independente em pandas, feito direto do CSV.
+- Consulta registrada em `sql/p5_fora_do_sla.sql`.
+
+### Decisões tomadas
+- Fora do SLA = passou do prazo (`>`), porque o SLA é "até". Nesses dados nenhum ticket terminou com o prazo exato, então `>` e `>=` dão o mesmo resultado.
+- Horas dos tickets abertos contadas até a data de corte, com COALESCE. Abertos ainda no prazo ficam fora da conta: 4 tickets (TKT-0193, TKT-0196, TKT-0199 e TKT-0200).
+- Divisão com 100.0 para evitar a divisão inteira do SQLite.
+
+### Pendências
+- Escrever a consulta da pergunta 6 da v0 (reincidência) e conferir contra o oráculo.
+- Explicar os scripts da v0 em voz alta, sem olhar o código (critério de saída).
