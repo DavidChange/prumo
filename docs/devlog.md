@@ -90,3 +90,19 @@
 ### Pendências
 - Entregas de cliente da v0: README no padrão, estimativa de valor, plano de implantação e material de treinamento.
 - Explicar os scripts da v0 em voz alta, sem olhar o código (critério de saída).
+
+## 09/12/2026
+
+### O que foi feito
+- Estimativa de valor da v0 escrita em `docs/v0/estimativa_de_valor.md`: R$ 13.440 a R$ 26.160 por ano em tempo liberado da supervisão, com todas as premissas marcadas como hipóteses.
+
+### Decisões tomadas
+- Os documentos de cliente da v0 são escritos pelo Claude direto na pasta do projeto; o agente do Antigravity revisa o diff e faz o commit. Motivo: prompts longos colados no Antigravity foram cortados 3 vezes.
+- Premissas da estimativa: 3 a 4 horas por semana de consolidação manual por supervisor, 2 supervisores, hora de R$ 60 a R$ 80, 0,5 hora por semana restante com a v0, 48 semanas por ano e 1 hora por mês de manutenção.
+- O ganho de agir sobre o tema conta (reincidência e SLA) ficou fora da soma, porque depende do custo por chamado, que não existe nos dados.
+- A premissa mais fraca (horas de consolidação manual) tem uma tabela de sensibilidade; o ponto de equilíbrio é liberar mais de 1 hora por mês.
+
+### Pendências
+- Entregas de cliente da v0: plano de implantação, material de treinamento e README no padrão.
+- GIF do projeto rodando.
+- Explicar os scripts da v0 em voz alta, sem olhar o código (critério de saída).
