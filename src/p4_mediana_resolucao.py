@@ -14,6 +14,10 @@ RAIZ_PROJETO = Path(__file__).resolve().parent.parent
 CAMINHO_BANCO = RAIZ_PROJETO / "data" / "prumo.db"
 CAMINHO_SQL = RAIZ_PROJETO / "sql" / "p4_horas_resolucao.sql"
 
+# True com os dados fictícios da v0. Mude para False ao usar dados reais:
+# os tickets do oráculo só existem nos dados fictícios.
+CONFERIR_ORACULO = True
+
 # Casos extremos (outliers) do oráculo data/casos_plantados.md para conferência
 OUTLIERS_ESPERADOS = {
     "TKT-0024": 360.0,
@@ -67,19 +71,21 @@ def calcular_mediana_resolucao() -> None:
             f"mas encontrado {horas_negativas}."
         )
 
-    # Confere cada caso extremo (outlier) contra o valor esperado no oráculo
-    horas_por_ticket = df.set_index("ticket_id")["horas"]
-    for ticket_id, horas_esperadas in OUTLIERS_ESPERADOS.items():
-        if ticket_id not in horas_por_ticket.index:
-            raise ValueError(
-                f"Conferência falhou (oráculo): ticket {ticket_id} não encontrado na consulta."
-            )
-        horas_encontradas = float(horas_por_ticket[ticket_id])
-        if round(horas_encontradas, 1) != horas_esperadas:
-            raise ValueError(
-                f"Conferência falhou (oráculo {ticket_id}): esperado {horas_esperadas}h, "
-                f"mas encontrado {round(horas_encontradas, 1)}h."
-            )
+    # Confere cada caso extremo (outlier) contra o valor esperado no oráculo.
+    # Só roda com dados fictícios (CONFERIR_ORACULO = True); se faltar ticket, para com erro.
+    if CONFERIR_ORACULO:
+        horas_por_ticket = df.set_index("ticket_id")["horas"]
+        for ticket_id, horas_esperadas in OUTLIERS_ESPERADOS.items():
+            if ticket_id not in horas_por_ticket.index:
+                raise ValueError(
+                    f"Conferência falhou (oráculo): ticket {ticket_id} não encontrado na consulta."
+                )
+            horas_encontradas = float(horas_por_ticket[ticket_id])
+            if round(horas_encontradas, 1) != horas_esperadas:
+                raise ValueError(
+                    f"Conferência falhou (oráculo {ticket_id}): esperado {horas_esperadas}h, "
+                    f"mas encontrado {round(horas_encontradas, 1)}h."
+                )
 
     # ==========================================================================
     # PASSO 5: Agrupar por tema e calcular quantidade, mediana e média de horas
@@ -99,7 +105,10 @@ def calcular_mediana_resolucao() -> None:
     print("Conferências OK:")
     print(f"- Tickets resolvidos: {total_consulta} (banco: {total_resolvidos_banco})")
     print(f"- Horas vazias (NULL): {horas_nulas} | Horas negativas: {horas_negativas}")
-    print("- Outliers do oráculo: TKT-0024=360.0h, TKT-0075=480.0h, TKT-0086=240.0h")
+    if CONFERIR_ORACULO:
+        print("- Outliers do oráculo: TKT-0024=360.0h, TKT-0075=480.0h, TKT-0086=240.0h")
+    else:
+        print("- Conferência do oráculo desligada (dados reais)")
     print()
     print("Tempo de resolução por tema (horas corridas, só tickets resolvidos):")
     print(resumo.to_string(index=False))

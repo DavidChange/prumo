@@ -14,10 +14,23 @@ RAIZ_PROJETO = Path(__file__).resolve().parent.parent
 CAMINHO_CSV = RAIZ_PROJETO / "data" / "tickets.csv"
 CAMINHO_BANCO = RAIZ_PROJETO / "data" / "prumo.db"
 
+# Data de corte: o "hoje" dos dados. Os tickets fictícios vão até 30/11/2026.
+# As consultas leem esta data da tabela parametros, em vez de ter a data escrita nelas.
+DATA_CORTE = "2026-11-30 23:59:59"
+
 # ==============================================================================
 # PASSO 2: Definir os comandos SQL para recriar a tabela tickets
 # ==============================================================================
 SQL_APAGAR_TABELA = "DROP TABLE IF EXISTS tickets;"
+
+SQL_APAGAR_PARAMETROS = "DROP TABLE IF EXISTS parametros;"
+
+SQL_CRIAR_PARAMETROS = """
+CREATE TABLE parametros (
+    nome TEXT NOT NULL PRIMARY KEY,
+    valor TEXT NOT NULL
+);
+"""
 
 SQL_CRIAR_TABELA = """
 CREATE TABLE tickets (
@@ -62,6 +75,14 @@ def carregar_banco() -> None:
 
         # Grava todas as linhas do DataFrame na tabela criada (index=False evita coluna extra)
         df.to_sql("tickets", conexao, if_exists="append", index=False)
+
+        # Recria a tabela parametros e grava a data de corte (lida pelas consultas SQL)
+        conexao.execute(SQL_APAGAR_PARAMETROS)
+        conexao.execute(SQL_CRIAR_PARAMETROS)
+        conexao.execute(
+            "INSERT INTO parametros (nome, valor) VALUES (?, ?);",
+            ("data_corte", DATA_CORTE),
+        )
         # Salva definitivamente as alterações no arquivo do banco
         conexao.commit()
 
@@ -116,6 +137,7 @@ def carregar_banco() -> None:
 
     print(f"Banco carregado com sucesso: {CAMINHO_BANCO}")
     print(f"Linhas no CSV: {total_csv} | Linhas na tabela tickets: {total_banco}")
+    print(f"Data de corte gravada em parametros: {DATA_CORTE}")
     print(
         f"data_resolucao IS NULL: {nulls_banco} "
         f"(esperado do CSV: {vazios_resolucao_csv})"

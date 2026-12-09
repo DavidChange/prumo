@@ -95,14 +95,24 @@
 
 ### O que foi feito
 - Estimativa de valor da v0 escrita em `docs/v0/estimativa_de_valor.md`: R$ 13.440 a R$ 26.160 por ano em tempo liberado da supervisão, com todas as premissas marcadas como hipóteses.
+- Plano de implantação da v0 escrito em `docs/v0/plano_de_implantacao.md`: piloto de 2 semanas com 1 supervisor rodando em paralelo à planilha, expansão para os 2 supervisores e 4 semanas de acompanhamento.
+- Na revisão do código para o plano, apareceram três pontos que impediam o uso com dados reais. Dois foram corrigidos:
+  - Data de corte: saiu de dentro de `sql/p5_fora_do_sla.sql`. O `src/carregar_banco.py` grava a data (constante `DATA_CORTE`) numa tabela nova, `parametros`, e a consulta lê de lá. Resultado conferido: igual ao anterior (35 fora de 196; conta 22,0%).
+  - Conferência do oráculo em `src/p4_mediana_resolucao.py`: passou a depender da constante `CONFERIR_ORACULO` (True com dados fictícios, False com dados reais). Medianas conferidas nos dois modos: iguais às anteriores.
+  - O terceiro ponto (CSV real não pode ir para o Git) ficou como regra no plano de implantação.
 
 ### Decisões tomadas
 - Os documentos de cliente da v0 são escritos pelo Claude direto na pasta do projeto; o agente do Antigravity revisa o diff e faz o commit. Motivo: prompts longos colados no Antigravity foram cortados 3 vezes.
 - Premissas da estimativa: 3 a 4 horas por semana de consolidação manual por supervisor, 2 supervisores, hora de R$ 60 a R$ 80, 0,5 hora por semana restante com a v0, 48 semanas por ano e 1 hora por mês de manutenção.
 - O ganho de agir sobre o tema conta (reincidência e SLA) ficou fora da soma, porque depende do custo por chamado, que não existe nos dados.
 - A premissa mais fraca (horas de consolidação manual) tem uma tabela de sensibilidade; o ponto de equilíbrio é liberar mais de 1 hora por mês.
+- Data de corte numa tabela do banco, e não em `datetime('now')` (o resultado mudaria a cada dia e perderia a conferência) nem na maior data de abertura (o último chamado pode ter sido aberto antes do fim do período).
+- Oráculo ligado por uma constante explícita, e não pela existência do ticket TKT-0024 no banco: se um bug apagasse o ticket, a conferência seria pulada em silêncio; e um sistema real pode ter um ticket com o mesmo número.
+- Testes com pytest ficam para a v1, como no PDI.
+- Ponto de atenção registrado: um nome digitado errado na leitura de `parametros` não dá erro. A consulta devolve um resultado plausível e errado (31 fora de 192), e só a conferência contra o valor conhecido mostra o problema.
 
 ### Pendências
-- Entregas de cliente da v0: plano de implantação, material de treinamento e README no padrão.
+- Entregas de cliente da v0: material de treinamento e README no padrão.
+- Próximo passo registrado no plano: receber a data de corte como argumento ao rodar o `carregar_banco.py`.
 - GIF do projeto rodando.
 - Explicar os scripts da v0 em voz alta, sem olhar o código (critério de saída).
