@@ -22,7 +22,7 @@ A v0 do Prumo: um script que carrega o CSV de chamados num banco SQLite e as con
 
 Ao revisar o código da v0 para este plano, apareceram três pontos que funcionavam com os dados fictícios, mas impediam o uso com dados reais. Dois já foram corrigidos na v0:
 
-1. **Data de corte (corrigido).** A data que `sql/p5_fora_do_sla.sql` usa como "hoje" estava escrita na consulta. Agora o `src/carregar_banco.py` grava a data na tabela `parametros` (constante `DATA_CORTE`), e a consulta lê de lá. Na implantação, `DATA_CORTE` deve ser a data e hora da exportação do CSV. Receber essa data como argumento ao rodar o script fica como próximo passo.
+1. **Data de corte (corrigido).** A data que `sql/p5_fora_do_sla.sql` usa como "hoje" estava escrita na consulta. Agora ela é informada ao rodar a carga (`python src/carregar_banco.py --data-corte "2026-11-30 23:59:59"`), gravada na tabela `parametros` e lida pela consulta. Sem a data, ou com a data em outro formato, a carga para com erro. Na implantação, a data informada é a data e hora da exportação do CSV.
 2. **Conferência do oráculo (corrigido).** `src/p4_mediana_resolucao.py` confere três casos extremos que só existem nos dados fictícios (TKT-0024, TKT-0075, TKT-0086). Agora a conferência depende da constante `CONFERIR_ORACULO`: `True` com dados fictícios (se faltar ticket, para com erro), `False` com dados reais. Mover essa conferência para testes com pytest fica para a v1.
 3. **Dados reais no repositório (regra de implantação).** `data/tickets.csv` está no Git, o que é certo para dados fictícios. Um CSV real tem dados de clientes e não pode ir para o Git: precisa ficar só no computador do supervisor, fora do repositório (LGPD).
 
@@ -33,7 +33,7 @@ Mais um ponto de uso, não de correção:
 ## 4. Fases
 
 ### Fase 0 — Preparação (1 semana)
-- Ajustar `DATA_CORTE` para a data da exportação, mudar `CONFERIR_ORACULO` para `False` e tirar o CSV real do Git (pontos 1, 2 e 3 da seção 3).
+- Mudar `CONFERIR_ORACULO` para `False` e tirar o CSV real do Git (pontos 2 e 3 da seção 3).
 - TI confirma que o CSV exportado tem as 8 colunas que a v0 exige (ver `docs/v0/problema_e_escopo.md`, seção 3).
 - Medir a linha de base: quanto tempo cada supervisor gasta hoje montando os números à mão (substitui a hipótese H1 da estimativa de valor).
 

@@ -100,6 +100,8 @@
   - Data de corte: saiu de dentro de `sql/p5_fora_do_sla.sql`. O `src/carregar_banco.py` grava a data (constante `DATA_CORTE`) numa tabela nova, `parametros`, e a consulta lê de lá. Resultado conferido: igual ao anterior (35 fora de 196; conta 22,0%).
   - Conferência do oráculo em `src/p4_mediana_resolucao.py`: passou a depender da constante `CONFERIR_ORACULO` (True com dados fictícios, False com dados reais). Medianas conferidas nos dois modos: iguais às anteriores.
   - O terceiro ponto (CSV real não pode ir para o Git) ficou como regra no plano de implantação.
+- Data de corte passou a ser informada ao rodar a carga: `python src/carregar_banco.py --data-corte "2026-11-30 23:59:59"` (argumento obrigatório, lido com argparse). Sem a data ou com a data em outro formato, a carga para com erro. A constante `DATA_CORTE` saiu do código.
+- Material de treinamento da v0 escrito em `docs/v0/material_de_treinamento.md`: rotina semanal em 6 passos, como ler os resultados, conferência antes de usar, tabela de erros e autoteste para os supervisores.
 
 ### Decisões tomadas
 - Os documentos de cliente da v0 são escritos pelo Claude direto na pasta do projeto; o agente do Antigravity revisa o diff e faz o commit. Motivo: prompts longos colados no Antigravity foram cortados 3 vezes.
@@ -109,10 +111,12 @@
 - Data de corte numa tabela do banco, e não em `datetime('now')` (o resultado mudaria a cada dia e perderia a conferência) nem na maior data de abertura (o último chamado pode ter sido aberto antes do fim do período).
 - Oráculo ligado por uma constante explícita, e não pela existência do ticket TKT-0024 no banco: se um bug apagasse o ticket, a conferência seria pulada em silêncio; e um sistema real pode ter um ticket com o mesmo número.
 - Testes com pytest ficam para a v1, como no PDI.
+- Data de corte obrigatória e sem valor padrão: um padrão silencioso (30/11) faria um mês novo ser carregado com a data errada sem ninguém notar.
+- Formato da data conferido na carga: uma data como `07/12/2026` vira `NULL` no julianday do SQLite e faria os abertos vencidos sumirem da pergunta 5 sem erro.
+- A v0 não é autosserviço: roda no terminal. No piloto, a rotina é feita em dupla com o responsável técnico; uma interface fica para as próximas versões.
 - Ponto de atenção registrado: um nome digitado errado na leitura de `parametros` não dá erro. A consulta devolve um resultado plausível e errado (31 fora de 192), e só a conferência contra o valor conhecido mostra o problema.
 
 ### Pendências
-- Entregas de cliente da v0: material de treinamento e README no padrão.
-- Próximo passo registrado no plano: receber a data de corte como argumento ao rodar o `carregar_banco.py`.
+- README no padrão (última entrega de cliente da v0).
 - GIF do projeto rodando.
 - Explicar os scripts da v0 em voz alta, sem olhar o código (critério de saída).

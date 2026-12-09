@@ -1,6 +1,8 @@
 """Lê data/tickets.csv com pandas e grava os tickets no banco SQLite data/prumo.db."""
 
+import argparse
 import sqlite3
+from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
@@ -14,9 +16,11 @@ RAIZ_PROJETO = Path(__file__).resolve().parent.parent
 CAMINHO_CSV = RAIZ_PROJETO / "data" / "tickets.csv"
 CAMINHO_BANCO = RAIZ_PROJETO / "data" / "prumo.db"
 
-# Data de corte: o "hoje" dos dados. Os tickets fictícios vão até 30/11/2026.
+# Data de corte: o "hoje" dos dados, informada ao rodar o script (--data-corte).
 # As consultas leem esta data da tabela parametros, em vez de ter a data escrita nelas.
-DATA_CORTE = "2026-11-30 23:59:59"
+# Formato obrigatório: o mesmo das datas do CSV, que o julianday do SQLite entende.
+FORMATO_DATA = "%Y-%m-%d %H:%M:%S"
+EXEMPLO_DATA = "2026-11-30 23:59:59"
 
 # ==============================================================================
 # PASSO 2: Definir os comandos SQL para recriar a tabela tickets
@@ -46,7 +50,34 @@ CREATE TABLE tickets (
 """
 
 
-def carregar_banco() -> None:
+def ler_data_corte() -> str:
+    # ==========================================================================
+    # Ler a data de corte do comando e conferir o formato antes de usar
+    # ==========================================================================
+    # required=True: sem --data-corte, o argparse para e mostra o uso certo.
+    leitor = argparse.ArgumentParser(
+        description="Carrega data/tickets.csv no banco SQLite data/prumo.db."
+    )
+    leitor.add_argument(
+        "--data-corte",
+        required=True,
+        help=f'data e hora da exportação do CSV, no formato "{EXEMPLO_DATA}"',
+    )
+    argumentos = leitor.parse_args()
+
+    # Uma data em outro formato (ex.: 07/12/2026) viraria NULL no julianday
+    # e faria os abertos vencidos sumirem da pergunta 5 sem erro. Por isso, para aqui.
+    try:
+        datetime.strptime(argumentos.data_corte, FORMATO_DATA)
+    except ValueError:
+        leitor.error(
+            f"Data de corte inválida: '{argumentos.data_corte}'. "
+            f'Use o formato "{EXEMPLO_DATA}".'
+        )
+    return argumentos.data_corte
+
+
+def carregar_banco(data_corte: str) -> None:
     # ==========================================================================
     # PASSO 3: Ler o CSV sem alterar valores (só célula vazia vira ausente)
     # ==========================================================================
@@ -81,7 +112,7 @@ def carregar_banco() -> None:
         conexao.execute(SQL_CRIAR_PARAMETROS)
         conexao.execute(
             "INSERT INTO parametros (nome, valor) VALUES (?, ?);",
-            ("data_corte", DATA_CORTE),
+            ("data_corte", data_corte),
         )
         # Salva definitivamente as alterações no arquivo do banco
         conexao.commit()
@@ -137,7 +168,7 @@ def carregar_banco() -> None:
 
     print(f"Banco carregado com sucesso: {CAMINHO_BANCO}")
     print(f"Linhas no CSV: {total_csv} | Linhas na tabela tickets: {total_banco}")
-    print(f"Data de corte gravada em parametros: {DATA_CORTE}")
+    print(f"Data de corte gravada em parametros: {data_corte}")
     print(
         f"data_resolucao IS NULL: {nulls_banco} "
         f"(esperado do CSV: {vazios_resolucao_csv})"
@@ -149,4 +180,4 @@ def carregar_banco() -> None:
 
 
 if __name__ == "__main__":
-    carregar_banco()
+    carregar_banco(ler_data_corte())
