@@ -1,0 +1,41 @@
+ticket_id,texto,texto_original,intencao_banking77
+PUB-01,Como faço pra abrir uma conta pra minha filha?,How do I go about setting up an account for my daughter?,age_limit
+PUB-02,Preciso atualizar meu endereço.,My address needs to be revised.,edit_personal_details
+PUB-03,Vocês conseguem localizar meu cartão?,Are you able to locate my card?,lost_or_stolen_card
+PUB-04,Por que vocês precisam confirmar a minha identidade?,How come you need to know my identity?,why_verify_identity
+PUB-05,Esperava uma cotação melhor quando saquei dinheiro. Qual é a cotação de hoje?,I expected a higher exchange rate when I withdrew money. Can you tell me current exchange rates?,wrong_exchange_rate_for_cash_withdrawal
+PUB-06,Recebo meu salário em libras. Preciso configurar isso em algum lugar?,I receive my salary in GBP. Do I need to configure this somehwere?,receiving_money
+PUB-07,Como faço pra pedir reembolso de uma coisa que comprei?,How can I process a refund for something I purchased?,request_refund
+PUB-08,Fiz uma transferência mas acho que o dinheiro se perdeu no caminho.,I transferred some money but I think it has gotten lost somewhere.,balance_not_updated_after_bank_transfer
+PUB-09,Preciso de uma transferência rápida vinda da China?  Quanto tempo demora?,I need a fast transfer from China?  How fast will it be?,transfer_timing
+PUB-10,O que eu faço pra parar as transações que não autorizei no meu cartão? Nunca estive no lugar de onde vieram as compras da minha fatura e não fiz nenhuma delas. Por favor me ajudem!,What do I do to stop unauthorized transactions on my card? I was never in the place from which the transactions on my bill were made and I never made them. Please help!,compromised_card
+PUB-11,"É URGENTE, digitei a chave errada num Pix que eu precisava fazer e já cliquei em enviar, preciso desfazer a transação agora.","This is URGENT, I typed the wrong payment information for a payment I needed to make and have clicked send, I need to reverse the transaction immediately.",cancel_transfer
+PUB-12,Me passa as etapas da verificação de identidade,Let me know the steps for the identity checks,verify_my_identity
+PUB-13,Onde eu troco a senha do cartão?,Where do I change my PIN?,change_pin
+PUB-14,Tem alguma coisa errada com a minha senha de acesso,Something is wrong with my passcode,passcode_forgotten
+PUB-15,Tenho um cartão novo e quero desbloquear ele,I have a new card and I want to activate it,activate_my_card
+PUB-16,O que eu faço se aparecer um pagamento que eu não fiz?,What should I do if I see a payment I didn't make?,card_payment_not_recognised
+PUB-17,Como eu vejo a cotação do câmbio?,How do I find the exchange rate?,exchange_rate
+PUB-18,Tem uma transação que eu não autorizei na minha fatura,I have an unauthorized transaction on my statement,card_payment_not_recognised
+PUB-19,"Tentie mandar meu dinheiro, mas o pix foi recusado.","I tired to move my money, but my transfer was declined.",declined_transfer
+PUB-20,Fiz um pagamento que foi cobrado duas vezes em vez de uma.,I made a payment that got charged twice instead of once.,transaction_charged_twice
+PUB-21,Posso contestar um débito automático mesmo percebendo várias semanas depois?,Can I dispute a payment even if I notice it several weeks after it was made?,direct_debit_payment_not_recognised
+PUB-22,Vocês podem me dizer quais moedas eu posso ter na conta?,Can you tell me what currency I can have?,fiat_currency_support
+PUB-23,O caixa eletrônico engoliu meu cartão.,My card was taken by the ATM.,card_swallowed
+PUB-24,Cadê o pix que eu fiz?,Where is the transfer I started?,transfer_not_received_by_recipient
+PUB-25,Quero cancelar uma transferência,I'd like to cancel a transfer,cancel_transfer
+PUB-26,Não consigo verificar minha identidade,I cannot verify my identity,unable_to_verify_identity
+PUB-27,Por que apareceu um saque aleatório no meu app?,Why is there a random withdrawal in my app?,cash_withdrawal_not_recognised
+PUB-28,Quais moedas dá pra trocar?,What all currencies can be exchanged?,exchange_via_app
+PUB-29,Preciso fazer uma compra normal antes de usar o pagamento por aproximação?,Do I need to make a regular payment before a contactless one?,contactless_not_working
+PUB-30,Quando o pix vai cair?,When will the transfer be completed?,pending_transfer
+PUB-31,Quantas tentativas eu tenho pra digitar a senha antes de bloquear?,How many tries do I have to enter my pin before I'm blocked?,pin_blocked
+PUB-32,nao entendo pq o pix falhou,dont understand why transfer failed,failed_transfer
+PUB-33,Como eu faço um pix pra uma conta e ele dar certo?,How do I do a successful transfer to an account?,beneficiary_not_allowed
+PUB-34,Vocês podem me dizer em quais países vocês funcionam?,Can you tell me what countries you operate in?,country_support
+PUB-35,Meu cartão não passou numa das lojas.,My card didn't work in one of the shops.,declined_card_payment
+PUB-36,Pedi um cartão faz uma semana e ainda não chegou. O que eu faço?,"I ordered a card a week ago, and it's still not here. What do I do?",card_arrival
+PUB-37,Como eu consigo um cartão novo o mais rápido possível pra substituir um que tá pra vencer?,"How can I get a new card ASAP to replace an old, soon to expire one?",card_about_to_expire
+PUB-38,"O serviço de vocês é péssimo,.  Apaguem minha conta,","Your service is terrible,.  Delete my account,",terminate_account
+PUB-39,Parece que alguém usou meu cartão! Tem umas transações de uma cidadezinha no meio do nada que eu com certeza não fiz! Por favor impeçam que usem ele agora!,It seems someone used my card! There are a few transactions from a small town in the middle of nowhere that I definitely have not made! Please prevent them from using it immediately!,compromised_card
+PUB-40,Nada passa no meu cartão.,Nothing goes through on my card.,card_not_working

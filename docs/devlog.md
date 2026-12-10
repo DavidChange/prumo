@@ -147,7 +147,14 @@
 - Os 100 tickets da v1 formam um conjunto separado, sem ligação com a base da v0: gerar textos a partir dos campos da v0 embutiria o rótulo no texto e inflaria o acerto.
 - Fontes: 40 de um conjunto público (traduzidos para o português e rotulados nos 4 temas), 40 sintéticos e 20 escritos pelo David.
 - Gabarito rotulado à mão antes de ver qualquer resposta do LLM; o acerto é reportado também por fonte; JSON inválido conta como erro.
+- Provedor de LLM: Gemini 3.1 Flash-Lite no nível gratuito. Comparado com Claude Haiku 5.5 e Groq (preços de 10/12/2026). Motivos: custo zero sem cartão, e o classificador fica em outra família que não a do modelo que gera os sintéticos. O uso dos dados pelo Google no nível gratuito é aceitável só porque os dados são fictícios.
+
+- Chave de API criada em um projeto do Google só para o Prumo (`prumo`), separada de outros projetos: os limites gratuitos valem por projeto, e revogar a chave não afeta mais nada. A chave fica no `.env`, ignorado pelo Git; teste de acesso ao modelo `gemini-3.1-flash-lite` respondeu 200.
+
+- Conjunto público: BANKING77 (PolyAI, CC BY 4.0), e não o Bitext, que é sintético. 40 frases sorteadas (semente 42) do conjunto de teste, traduzidas e adaptadas para o português em `data/v1/publicos_banking77.csv`; origem, adaptações e crédito em `data/v1/FONTES.md`. Transferências domésticas viraram "Pix" (registrado nas limitações). O texto original e a intenção do BANKING77 ficam no arquivo só para rastreabilidade, fora da rotulagem.
 
 ### Pendências
-- Escolher o provedor de LLM, conferindo preços e níveis gratuitos atuais.
-- Escolher o conjunto público e conferir a licença.
+- Gerar os 40 tickets sintéticos.
+- David escrever os 20 tickets dele.
+- Rotulagem à mão dos 100 tickets, sem ver o texto original nem a intenção do BANKING77.
+- Dar o crédito à PolyAI (CC BY 4.0) no README da v1.
