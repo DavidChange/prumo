@@ -136,3 +136,18 @@
 
 ### Pendências
 - Iniciar a v1: classificação de tickets com LLM, gabarito de 100 tickets rotulados à mão e pytest.
+
+## 10/12/2026 — início da v1
+
+### O que foi feito
+- Documento do problema e escopo fechado da v1 escrito: `docs/v1/problema_e_escopo.md` (quem sofre com a triagem manual, o que o classificador devolve, de onde vêm os textos, regras do gabarito, escopo e limitações).
+
+### Decisões tomadas
+- Rótulos: `tema` (os 4 da v0 + `outro`), `urgencia` (alta/media/baixa) e `sentimento` (negativo/neutro/positivo). Ticket com dois assuntos recebe um tema principal no gabarito.
+- Os 100 tickets da v1 formam um conjunto separado, sem ligação com a base da v0: gerar textos a partir dos campos da v0 embutiria o rótulo no texto e inflaria o acerto.
+- Fontes: 40 de um conjunto público (traduzidos para o português e rotulados nos 4 temas), 40 sintéticos e 20 escritos pelo David.
+- Gabarito rotulado à mão antes de ver qualquer resposta do LLM; o acerto é reportado também por fonte; JSON inválido conta como erro.
+
+### Pendências
+- Escolher o provedor de LLM, conferindo preços e níveis gratuitos atuais.
+- Escolher o conjunto público e conferir a licença.
