@@ -38,7 +38,7 @@ flowchart LR
 
 ## Demonstração
 
-_GIF da v0 rodando no terminal: em gravação._
+![Prumo v0 rodando no terminal: carga do CSV, pergunta 5 (fora do SLA) e pergunta 4 (mediana de resolução)](docs/v0/prumo_v0.gif)
 
 ## Como rodar (Mac)
 
