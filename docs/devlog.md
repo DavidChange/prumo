@@ -120,3 +120,19 @@
 - README no padrão (última entrega de cliente da v0).
 - GIF do projeto rodando.
 - Explicar os scripts da v0 em voz alta, sem olhar o código (critério de saída).
+
+## 10/12/2026
+
+### O que foi feito
+- README da v0 escrito no padrão: problema, solução, diagrama (Mermaid), como rodar no Mac, resultados medidos, limitações e próximos passos.
+- Critério de saída da v0: David explicou em voz alta `src/carregar_banco.py`, `sql/p5_fora_do_sla.sql` e `src/p4_mediana_resolucao.py` (entrada, passos, saída e conferências) e, sozinho, acrescentou à pergunta 5 uma coluna `dentro`. Conferência: `fora + dentro = considerados` em todos os temas (conta 9 + 32 = 41). A alteração foi desfeita depois, para os resultados documentados não mudarem.
+- Pontos que pediram mais atenção na explicação: a subconsulta de `parametros` dentro do `COALESCE` e o `set_index` da conferência dos outliers.
+- v0 encerrada, com o GIF pendente.
+
+### Decisões tomadas
+- GIF adiado para quando houver um monitor maior, para ficar legível. Até lá, o README indica que o GIF está em gravação, em vez de apontar para um arquivo que não existe.
+- Gravação do GIF: vídeo com a ferramenta do Mac (Cmd + Shift + 5), prompt curto no terminal para não mostrar o nome do computador, depois convertido em GIF.
+
+### Pendências
+- Gravar o GIF e colocar em `docs/v0/prumo_v0.gif`, trocando o aviso no README pela imagem.
+- Iniciar a v1: classificação de tickets com LLM, gabarito de 100 tickets rotulados à mão e pytest.
