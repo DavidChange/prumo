@@ -206,8 +206,14 @@
 - Gabarito mantido como está depois de ver as respostas do modelo.
 - David preferiu não repetir a rodada do v1 para medir a variação entre rodadas; fica como limitação (o T026 mudou de tema entre as rodadas sem mudança nas regras de tema).
 
+- Testes com pytest: `tests/v1/test_validar_resposta.py` (5 testes, 9 casos) e `pytest.ini`; `pytest==9.1.1` no `requirements.txt`. David propôs os 3 tipos de erro a testar (não é JSON, campo faltando, valor fora da lista); o caminho feliz foi acrescentado. Resultado: 9 passed.
+- Ficha 19 (testes com pytest) nos Estudos do Prumo.
+
+### Decisões tomadas (testes)
+- Todo teste de recusa confere a mensagem do erro (`match=`), não só se houve erro.
+- O teste do caminho feliz é obrigatório: sem ele, uma validação que recusasse tudo passaria.
+
 ### Pendências
-- Testes com pytest para `validar_resposta`.
 - Documentos de cliente da v1: estimativa de valor, plano de implantação, material de treinamento.
 - README da v1 (com o crédito à PolyAI e as limitações) e GIF.
 - Critério de saída da v1.
