@@ -153,8 +153,24 @@
 
 - Conjunto público: BANKING77 (PolyAI, CC BY 4.0), e não o Bitext, que é sintético. 40 frases sorteadas (semente 42) do conjunto de teste, traduzidas e adaptadas para o português em `data/v1/publicos_banking77.csv`; origem, adaptações e crédito em `data/v1/FONTES.md`. Transferências domésticas viraram "Pix" (registrado nas limitações). O texto original e a intenção do BANKING77 ficam no arquivo só para rastreabilidade, fora da rotulagem.
 
+- 40 tickets sintéticos escritos pelo Claude em `data/v1/sinteticos.csv`; o rótulo pretendido fica separado em `data/v1/sinteticos_intencao.csv` e não vale como gabarito.
+
 ### Pendências
-- Gerar os 40 tickets sintéticos.
-- David escrever os 20 tickets dele.
-- Rotulagem à mão dos 100 tickets, sem ver o texto original nem a intenção do BANKING77.
+- Rotulagem à mão dos 100 tickets.
+- Dar o crédito à PolyAI (CC BY 4.0) no README da v1.
+
+## 12/12/2026
+
+### O que foi feito
+- David escreveu os 20 tickets dele (`data/v1/escritos_david.csv`): abreviações, erros de digitação, dois assuntos, ironia, mensagens curtas e fora do escopo.
+- Planilha de rotulagem montada: os 100 tickets embaralhados, com id neutro e só o texto (`data/v1/rotulagem.csv`); a ligação com a fonte fica em `data/v1/mapa_ids.csv`.
+- Critérios de rotulagem propostos em `docs/v1/criterios_de_rotulagem.md`.
+
+### Decisões tomadas
+- Ids neutros (`T001`…) na rotulagem, para a fonte do ticket não influenciar o rótulo.
+- Os mesmos critérios de rotulagem vão para o prompt do classificador.
+
+### Pendências
+- David validar os critérios de rotulagem.
+- Rotulagem à mão dos 100 tickets.
 - Dar o crédito à PolyAI (CC BY 4.0) no README da v1.
