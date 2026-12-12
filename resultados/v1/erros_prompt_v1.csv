@@ -1,0 +1,35 @@
+id_rotulagem,fonte,campo,gabarito,modelo,duvida,texto
+T012,david,tema,cartao,pix,sim,meu cartao virtual nao passa em site nenhum e quando tento fazer pix pra outra conta da erro de limite diario sendo q nem usei hj
+T026,publico,tema,conta,cartao,,Quantas tentativas eu tenho pra digitar a senha antes de bloquear?
+T020,publico,urgencia,media,alta,,Cadê o pix que eu fiz?
+T024,sintetico,urgencia,media,baixa,,O rendimento da minha conta não apareceu esse mês. Normalmente cai todo dia 1º.
+T033,sintetico,urgencia,baixa,alta,sim,Recebi um e-mail com link pedindo para atualizar meus dados da Vereda. Isso é golpe?
+T041,david,urgencia,media,alta,,pix nao funciona
+T047,publico,urgencia,baixa,alta,,O que eu faço se aparecer um pagamento que eu não fiz?
+T049,publico,urgencia,media,alta,sim,O caixa eletrônico engoliu meu cartão.
+T053,sintetico,urgencia,media,baixa,,Meu cartão de crédito chegou com o nome escrito errado. Vou conseguir usar assim ou preciso pedir outro?
+T059,publico,urgencia,media,baixa,,Pedi um cartão faz uma semana e ainda não chegou. O que eu faço?
+T061,publico,urgencia,media,alta,sim,Fiz um pagamento que foi cobrado duas vezes em vez de uma.
+T065,publico,urgencia,baixa,media,,"O serviço de vocês é péssimo,.  Apaguem minha conta,"
+T066,publico,urgencia,baixa,media,,Como eu consigo um cartão novo o mais rápido possível pra substituir um que tá pra vencer?
+T082,publico,urgencia,baixa,media,,Posso contestar um débito automático mesmo percebendo várias semanas depois?
+T084,publico,urgencia,media,alta,sim,Fiz uma transferência mas acho que o dinheiro se perdeu no caminho.
+T086,david,urgencia,media,alta,,maravilhoso esse sistema de vcs q deixa passar compra internacional de madrugada sem pedir senha e agora diz q tenho q esperar 10 dias pra analisar o estorno
+T092,sintetico,urgencia,alta,media,,Fiz um Pix de R$ 350 para minha irmã ontem às 18h e até agora não caiu na conta dela. O comprovante diz concluído. O que aconteceu?
+T097,sintetico,urgencia,baixa,media,,"Quero encerrar minha conta. Tenho R$ 42 de saldo, como faço para transferir antes?"
+T099,publico,urgencia,baixa,media,sim,Como faço pra pedir reembolso de uma coisa que comprei?
+T004,publico,sentimento,neutro,negativo,,"Tentie mandar meu dinheiro, mas o pix foi recusado."
+T005,david,sentimento,neutro,negativo,,limite do cartao sumiu
+T006,publico,sentimento,neutro,negativo,,Tem alguma coisa errada com a minha senha de acesso
+T016,david,sentimento,neutro,negativo,,receberam meu doc mas o saldo da conta continua zerado desde ontem
+T028,david,sentimento,neutro,negativo,,"senha do cartao bloqueada na maquininha e preciso usar hj ainda, como desbloqueia sem ir na agencia?"
+T040,david,sentimento,neutro,negativo,sim,pq minha fatura veio 150 reais mais cara se eu paguei o valor total mes passado?
+T056,sintetico,sentimento,neutro,negativo,,Não consigo entrar no aplicativo desde a atualização de ontem. Fica carregando e fecha sozinho.
+T057,publico,sentimento,neutro,negativo,,nao entendo pq o pix falhou
+T058,sintetico,sentimento,neutro,negativo,,Tentei fazer um pix copia e cola de um boleto e deu erro de QR Code inválido três vezes
+T061,publico,sentimento,neutro,negativo,sim,Fiz um pagamento que foi cobrado duas vezes em vez de uma.
+T072,david,sentimento,neutro,negativo,,compra negada msm com limite
+T075,publico,sentimento,neutro,negativo,,Tem uma transação que eu não autorizei na minha fatura
+T077,sintetico,sentimento,neutro,negativo,,Vi um saque de R$ 500 no meu extrato feito num caixa eletrônico em outra cidade. Meu cartão está comigo.
+T084,publico,sentimento,neutro,negativo,sim,Fiz uma transferência mas acho que o dinheiro se perdeu no caminho.
+T098,publico,sentimento,neutro,negativo,,Por que apareceu um saque aleatório no meu app?

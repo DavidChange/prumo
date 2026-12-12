@@ -195,8 +195,19 @@
 - Tema perto do teto (98/100): a comparação entre prompts deve olhar principalmente urgência e sentimento.
 - Os 2 erros de tema: T012 (dois assuntos, marcado como dúvida) e T026 ("senha" sem dizer se é do app ou do cartão; texto ambíguo).
 
+- `src/v1/avaliar.py`: junta gabarito e previsões (para se faltar ou sobrar previsão), acerto por campo, por fonte e por tema, tabelas de confusão e lista dos erros (`resultados/v1/erros_prompt_*.csv`). Não chama o Gemini.
+- Leitura da tabela de confusão do prompt v1, feita pelo David: todos os 15 erros de sentimento eram neutro → negativo, porque o modelo confunde a gravidade do problema com o tom do cliente.
+- Prompt v2 = v1 + 2 regras (sentimento pelo tom, urgência pelos fatos). Resultado: tema 99, urgência 91, sentimento 92 (v1: 98, 83, 85). 21 erros corrigidos, 5 novos (sentimento negativo → neutro em casos de fronteira). Comparação completa em `docs/v1/comparacao_prompts.md`.
+- Fichas 17 (script, bibliotecas e importação) e 18 (tabela de confusão) nos Estudos do Prumo.
+
+### Decisões tomadas (prompts)
+- Só duas mudanças no v2, para a comparação medir o efeito delas.
+- Ajustar o v2 pelos erros do próprio gabarito, declarando a limitação, em vez de escrever tickets novos só para o teste final.
+- Gabarito mantido como está depois de ver as respostas do modelo.
+- David preferiu não repetir a rodada do v1 para medir a variação entre rodadas; fica como limitação (o T026 mudou de tema entre as rodadas sem mudança nas regras de tema).
+
 ### Pendências
-- Script de avaliação: acerto por campo, por tema e por fonte, e lista dos erros mais comuns.
 - Testes com pytest para `validar_resposta`.
-- Prompt v2 e comparação com o v1.
-- Dar o crédito à PolyAI (CC BY 4.0) no README da v1.
+- Documentos de cliente da v1: estimativa de valor, plano de implantação, material de treinamento.
+- README da v1 (com o crédito à PolyAI e as limitações) e GIF.
+- Critério de saída da v1.

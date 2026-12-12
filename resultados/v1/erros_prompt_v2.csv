@@ -1,0 +1,19 @@
+id_rotulagem,fonte,campo,gabarito,modelo,duvida,texto
+T012,david,tema,cartao,pix,sim,meu cartao virtual nao passa em site nenhum e quando tento fazer pix pra outra conta da erro de limite diario sendo q nem usei hj
+T020,publico,urgencia,media,alta,,Cadê o pix que eu fiz?
+T024,sintetico,urgencia,media,baixa,,O rendimento da minha conta não apareceu esse mês. Normalmente cai todo dia 1º.
+T033,sintetico,urgencia,baixa,alta,sim,Recebi um e-mail com link pedindo para atualizar meus dados da Vereda. Isso é golpe?
+T047,publico,urgencia,baixa,alta,,O que eu faço se aparecer um pagamento que eu não fiz?
+T053,sintetico,urgencia,media,baixa,,Meu cartão de crédito chegou com o nome escrito errado. Vou conseguir usar assim ou preciso pedir outro?
+T059,publico,urgencia,media,baixa,,Pedi um cartão faz uma semana e ainda não chegou. O que eu faço?
+T086,david,urgencia,media,alta,,maravilhoso esse sistema de vcs q deixa passar compra internacional de madrugada sem pedir senha e agora diz q tenho q esperar 10 dias pra analisar o estorno
+T092,sintetico,urgencia,alta,media,,Fiz um Pix de R$ 350 para minha irmã ontem às 18h e até agora não caiu na conta dela. O comprovante diz concluído. O que aconteceu?
+T099,publico,urgencia,baixa,media,sim,Como faço pra pedir reembolso de uma coisa que comprei?
+T015,sintetico,sentimento,negativo,neutro,,"Comprei um tênis pela internet, paguei no cartão e a loja nunca entregou. Já faz 40 dias. Quero contestar a compra."
+T016,david,sentimento,neutro,negativo,,receberam meu doc mas o saldo da conta continua zerado desde ontem
+T037,sintetico,sentimento,negativo,neutro,sim,"Tem duas cobranças iguais de R$ 59,90 de um streaming na minha fatura, mas só assino uma vez."
+T040,david,sentimento,neutro,negativo,sim,pq minha fatura veio 150 reais mais cara se eu paguei o valor total mes passado?
+T041,david,sentimento,negativo,neutro,,pix nao funciona
+T048,sintetico,sentimento,negativo,neutro,,Abri uma contestação há 15 dias e ainda não tive resposta. Qual o prazo?
+T049,publico,sentimento,negativo,neutro,sim,O caixa eletrônico engoliu meu cartão.
+T077,sintetico,sentimento,neutro,negativo,,Vi um saque de R$ 500 no meu extrato feito num caixa eletrônico em outra cidade. Meu cartão está comigo.

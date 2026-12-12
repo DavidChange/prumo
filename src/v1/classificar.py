@@ -2,9 +2,11 @@
 
 Classifica os 100 tickets do gabarito e grava as respostas em resultados/v1/.
 Uso (na raiz do projeto, com o .venv ativo):
-    python src/v1/classificar.py
+    python src/v1/classificar.py              # prompt v1
+    python src/v1/classificar.py --prompt v2  # prompt v2
 """
 
+import argparse
 import json
 import os
 import time
@@ -37,7 +39,7 @@ SENTIMENTOS = ["negativo", "neutro", "positivo"]
 PERMITIDOS = {"tema": TEMAS, "urgencia": URGENCIAS, "sentimento": SENTIMENTOS}
 
 # ==============================================================================
-# PASSO 3: Prompt (versão 1)
+# PASSO 3: Prompts (versão 1 e versão 2)
 # ==============================================================================
 # {texto} é trocado pelo texto do ticket na hora da chamada.
 PROMPT_V1 = """Você faz a triagem de mensagens de clientes da Vereda, uma fintech de conta digital, Pix e cartão de crédito.
@@ -65,6 +67,25 @@ Mensagem do cliente:
 \"\"\"{texto}\"\"\"
 """
 
+# Prompt v2 = v1 + duas regras, criadas a partir dos erros do v1:
+# - sentimento: o v1 puxou 15 tickets neutros para negativo (confundiu problema com tom);
+# - urgência: o v1 exagerou a urgência 13 vezes e subestimou 4.
+# O resto do texto é idêntico, para a comparação medir só o efeito dessas duas regras.
+PROMPT_V2 = PROMPT_V1.replace(
+    "- positivo: elogio ou agradecimento sincero\n",
+    "- positivo: elogio ou agradecimento sincero\n"
+    "Julgue o tom de quem escreve, não a gravidade do problema. Relatar um problema ou "
+    "perguntar sobre ele, sem irritação, desespero ou ironia, é neutro.\n",
+).replace(
+    "- baixa: dúvida, pedido de informação ou solicitação sem prazo\n",
+    "- baixa: dúvida, pedido de informação ou solicitação sem prazo\n"
+    "Avalie a urgência pelos fatos (dinheiro saindo agora, golpe em andamento, necessidade "
+    "para hoje), não pelo tom alarmado da mensagem.\n",
+)
+assert PROMPT_V2 != PROMPT_V1 and PROMPT_V2.count("Julgue o tom") == 1
+
+PROMPTS = {"v1": PROMPT_V1, "v2": PROMPT_V2}
+
 # Esquema da resposta: diz ao Gemini quais campos devolver e quais valores são aceitos.
 ESQUEMA_RESPOSTA = {
     "type": "OBJECT",
@@ -80,12 +101,12 @@ ESQUEMA_RESPOSTA = {
 # ==============================================================================
 # PASSO 4: Chamar o modelo (a única função que conhece o provedor)
 # ==============================================================================
-def chamar_gemini(texto: str) -> str:
+def chamar_gemini(texto: str, versao_prompt: str = "v1") -> str:
     """Envia um ticket ao Gemini e devolve a resposta crua (texto que deveria ser JSON)."""
     cliente = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
     resposta = cliente.models.generate_content(
         model=MODELO,
-        contents=PROMPT_V1.format(texto=texto),
+        contents=PROMPTS[versao_prompt].format(texto=texto),
         config={
             "response_mime_type": "application/json",
             "response_schema": ESQUEMA_RESPOSTA,
@@ -132,16 +153,16 @@ def validar_resposta(resposta: str) -> dict:
 # Limite do nível gratuito no projeto prumo (conferido em 12/12/2026): 15 requisições
 # por minuto e 500 por dia. 15 por minuto = 1 a cada 4 segundos; 5 segundos dá margem.
 PAUSA_SEGUNDOS = 5
-VERSAO_PROMPT = "v1"
-CAMINHO_PREVISOES = RAIZ_PROJETO / "resultados" / "v1" / f"previsoes_prompt_{VERSAO_PROMPT}.csv"
+PASTA_RESULTADOS = RAIZ_PROJETO / "resultados" / "v1"
 
 
-def rodar_todos() -> None:
+def rodar_todos(versao_prompt: str) -> None:
     """Classifica todos os tickets do gabarito e grava cada resposta assim que ela chega.
 
     Se o script parar no meio, rodar de novo retoma de onde parou:
     os tickets que já estão no arquivo de previsões não são enviados outra vez.
     """
+    CAMINHO_PREVISOES = PASTA_RESULTADOS / f"previsoes_prompt_{versao_prompt}.csv"
     gabarito = pd.read_csv(CAMINHO_GABARITO)
     CAMINHO_PREVISOES.parent.mkdir(parents=True, exist_ok=True)
 
@@ -150,13 +171,13 @@ def rodar_todos() -> None:
     else:
         feitos = set()
     pendentes = gabarito[~gabarito["id_rotulagem"].isin(feitos)]
-    print(f"{len(feitos)} já feitos, {len(pendentes)} pendentes.")
+    print(f"Prompt {versao_prompt}: {len(feitos)} já feitos, {len(pendentes)} pendentes.")
 
     for _, ticket in pendentes.iterrows():
         linha = {"id_rotulagem": ticket["id_rotulagem"], "tema": "", "urgencia": "",
                  "sentimento": "", "erro": ""}
         try:
-            resposta = chamar_gemini(ticket["texto"])
+            resposta = chamar_gemini(ticket["texto"], versao_prompt)
         except Exception as erro:
             # Falha na chamada (internet, limite de taxa...): para aqui, sem gravar.
             # Rodar de novo depois retoma deste ticket.
@@ -178,4 +199,7 @@ def rodar_todos() -> None:
 
 
 if __name__ == "__main__":
-    rodar_todos()
+    parser = argparse.ArgumentParser(description="Classifica os tickets do gabarito com o Gemini.")
+    parser.add_argument("--prompt", default="v1", choices=list(PROMPTS), help="versão do prompt")
+    args = parser.parse_args()
+    rodar_todos(args.prompt)
