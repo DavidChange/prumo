@@ -223,5 +223,9 @@
 - README reescrito para a v1 (tabela de versões, problema, solução, diagrama, GIF, como rodar, resultados v1 x v2, limitações, crédito à PolyAI, próximos passos). O conteúdo completo da v0 foi para `docs/v0/README.md`.
 - GIF da v1 (`docs/v1/prumo_v1.gif`, 27 s): pytest com 9 passed e o acerto do prompt v2. Gravado no terminal do Antigravity, recortado só na área do terminal; não mostra chave nem chamada à API.
 
+- Critério de saída da v1: David explicou em voz alta `classificar.py`, `avaliar.py` e os testes. O ponto mais difícil foi o fluxo do `rodar_todos` (ler as previsões já gravadas, filtrar os pendentes e gravar linha por linha com `mode="a"`, que é o que permite retomar). Sozinho, acrescentou à `validar_resposta` a recusa de campos extras (`set(dados) - set(PERMITIDOS)`) e o teste `test_campo_extra_e_recusado`. Resultado: 10 passed.
+- v1 encerrada.
+
 ### Pendências
-- Critério de saída da v1.
+- Handoff da v2 (agente em LangGraph que consulta o banco da v0).
+- Candidaturas passam a mirar implantação, analista de IA e CS técnico.

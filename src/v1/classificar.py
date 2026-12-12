@@ -136,6 +136,9 @@ def validar_resposta(resposta: str) -> dict:
 
     if not isinstance(dados, dict):
         raise RespostaInvalida(f"o JSON não é um objeto: {dados!r}")
+    extras = set(dados) - set(PERMITIDOS)
+    if extras:
+        raise RespostaInvalida(f"campos extras não permitidos: {sorted(extras)}")
 
     resultado = {}
     for campo, valores in PERMITIDOS.items():

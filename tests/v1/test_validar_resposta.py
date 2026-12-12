@@ -54,3 +54,8 @@ def test_campo_faltando_e_recusado():
 def test_valor_fora_da_lista_e_recusado(resposta, campo):
     with pytest.raises(RespostaInvalida, match=f"valor não permitido em {campo}"):
         validar_resposta(resposta)
+# 4. Campo extra não permitido (além dos três esperados).
+def test_campo_extra_e_recusado():
+    resposta = '{"tema": "pix", "urgencia": "alta", "sentimento": "negativo", "explicacao": "teste"}'
+    with pytest.raises(RespostaInvalida, match="campos extras não permitidos"):
+        validar_resposta(resposta)
