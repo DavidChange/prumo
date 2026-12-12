@@ -213,7 +213,15 @@
 - Todo teste de recusa confere a mensagem do erro (`match=`), não só se houve erro.
 - O teste do caminho feliz é obrigatório: sem ele, uma validação que recusasse tudo passaria.
 
+- Documentos de cliente da v1: `docs/v1/estimativa_de_valor.md`, `docs/v1/plano_de_implantacao.md`, `docs/v1/material_de_treinamento.md`.
+
+### Decisões tomadas (documentos de cliente)
+- As premissas de tempo e custo da estimativa de valor foram propostas pelo Claude e estão marcadas como hipóteses; o David não usou números da experiência no Itaú.
+- A estimativa mostra o valor por volume: com o volume dos dados da v0 (15 chamados por semana) a v1 não se paga; o ponto de equilíbrio fica em cerca de 100 chamados por semana.
+- O plano de implantação exige o nível pago da API com dados reais (o gratuito usa os dados para treino) e começa em modo sombra, com o atendente sempre decidindo.
+
+- README reescrito para a v1 (tabela de versões, problema, solução, diagrama, GIF, como rodar, resultados v1 x v2, limitações, crédito à PolyAI, próximos passos). O conteúdo completo da v0 foi para `docs/v0/README.md`.
+- GIF da v1 (`docs/v1/prumo_v1.gif`, 27 s): pytest com 9 passed e o acerto do prompt v2. Gravado no terminal do Antigravity, recortado só na área do terminal; não mostra chave nem chamada à API.
+
 ### Pendências
-- Documentos de cliente da v1: estimativa de valor, plano de implantação, material de treinamento.
-- README da v1 (com o crédito à PolyAI e as limitações) e GIF.
 - Critério de saída da v1.
