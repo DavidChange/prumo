@@ -182,6 +182,21 @@
 - Os sintéticos concordaram 40/40 no tema com a intenção do gerador: são fáceis, como já se esperava. Reforça reportar o acerto por fonte.
 - Só 3 tickets com sentimento positivo: o acerto nessa classe não terá valor estatístico.
 
+- `src/v1/classificar.py`: prompt v1 (com os critérios de rotulagem), chamada ao Gemini com saída estruturada (esquema com valores fechados, temperatura 0) e `validar_resposta`, que confere JSON, campos e valores permitidos. Testado primeiro com 3 tickets, depois rodado nos 100.
+- `requirements.txt`: `google-genai==3.9.0` e `python-dotenv==1.2.3`.
+- Primeira rodada completa: `resultados/v1/previsoes_prompt_v1.csv`, 100 respostas, nenhuma inválida. Conferência rápida: tema 98/100, urgência 83/100, sentimento 85/100 (a medição oficial fica para o script de avaliação).
+
+### Decisões tomadas (código)
+- Pausa de 5 s entre chamadas: o limite gratuito do projeto prumo para o gemini-3.1-flash-lite é 15 por minuto e 500 por dia (conferido no AI Studio em 12/12/2026).
+- O script grava uma resposta por vez e retoma de onde parou; falha na chamada para o script sem gravar, resposta fora do formato é gravada como erro.
+
+### Pontos de atenção
+- A primeira rodada parou no T047 com "Server disconnected": o Mac entrou em repouso. Retomada com `caffeinate -i`, que mantém o Mac acordado só durante o comando; a retomada funcionou sem repetir tickets.
+- Tema perto do teto (98/100): a comparação entre prompts deve olhar principalmente urgência e sentimento.
+- Os 2 erros de tema: T012 (dois assuntos, marcado como dúvida) e T026 ("senha" sem dizer se é do app ou do cartão; texto ambíguo).
+
 ### Pendências
-- Script de classificação com o Gemini (primeiro passo de código da v1).
+- Script de avaliação: acerto por campo, por tema e por fonte, e lista dos erros mais comuns.
+- Testes com pytest para `validar_resposta`.
+- Prompt v2 e comparação com o v1.
 - Dar o crédito à PolyAI (CC BY 4.0) no README da v1.
