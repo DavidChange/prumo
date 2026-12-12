@@ -170,7 +170,18 @@
 - Ids neutros (`T001`…) na rotulagem, para a fonte do ticket não influenciar o rótulo.
 - Os mesmos critérios de rotulagem vão para o prompt do classificador.
 
+- Critérios de rotulagem validados pelo David sem alterações.
+- Rotulagem dos 100 tickets feita pelo David, às cegas (ids neutros, sem ver fonte nem intenção), em 4 blocos de 25 na conversa. O bloco 1 foi revisado por ele depois da primeira passada (6 tickets mudaram).
+- Gabarito final em `data/v1/gabarito.csv` (rótulos + fonte de cada ticket). Distribuição: tema cartao 24, contestacao_fraude 21, pix 21, conta 20, outro 14; urgência baixa 44, media 34, alta 22; sentimento neutro 64, negativo 33, positivo 3. 13 tickets marcados como dúvida.
+- Comparação com o rótulo pretendido dos sintéticos: tema 40/40, urgência 35/40, sentimento 35/40.
+
+### Decisões tomadas (rotulagem)
+- Marcar com "dúvida" os tickets em que o rótulo não é óbvio; eles entram na conta normalmente e vão ser olhados com atenção na análise de erros.
+
+### Pontos de atenção
+- Os sintéticos concordaram 40/40 no tema com a intenção do gerador: são fáceis, como já se esperava. Reforça reportar o acerto por fonte.
+- Só 3 tickets com sentimento positivo: o acerto nessa classe não terá valor estatístico.
+
 ### Pendências
-- David validar os critérios de rotulagem.
-- Rotulagem à mão dos 100 tickets.
+- Script de classificação com o Gemini (primeiro passo de código da v1).
 - Dar o crédito à PolyAI (CC BY 4.0) no README da v1.

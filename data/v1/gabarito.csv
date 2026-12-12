@@ -1,0 +1,101 @@
+id_rotulagem,ticket_id,texto,tema,urgencia,sentimento,duvida,fonte
+T001,DAV-19,"me mandaram um link no zap dizendo q era da vereda pra atualizar cadastro, cliquei e agora sumiu dinheiro da conta, acho q fui hackeado",contestacao_fraude,alta,negativo,,david
+T002,PUB-11,"É URGENTE, digitei a chave errada num Pix que eu precisava fazer e já cliquei em enviar, preciso desfazer a transação agora.",pix,alta,negativo,,publico
+T003,PUB-05,Esperava uma cotação melhor quando saquei dinheiro. Qual é a cotação de hoje?,outro,baixa,negativo,,publico
+T004,PUB-19,"Tentie mandar meu dinheiro, mas o pix foi recusado.",pix,media,neutro,,publico
+T005,DAV-09,limite do cartao sumiu,cartao,media,neutro,,david
+T006,PUB-14,Tem alguma coisa errada com a minha senha de acesso,conta,media,neutro,,publico
+T007,PUB-09,Preciso de uma transferência rápida vinda da China?  Quanto tempo demora?,outro,baixa,neutro,,publico
+T008,DAV-05,"apareceu uma compra de 890 reais numa loja de sp q eu nunca fui na vida, quero cancelar isso urgente pq foi clonado",contestacao_fraude,alta,negativo,,david
+T009,SIN-40,"Minha conta foi bloqueada e pediram uma selfie com documento, mas já mandei duas vezes e continua em análise. Preciso pagar contas essa semana.",conta,media,negativo,sim,sintetico
+T010,PUB-22,Vocês podem me dizer quais moedas eu posso ter na conta?,outro,baixa,neutro,,publico
+T011,DAV-06,"nao consigo entrar no app da conta, fica dando erro 503 toda hora e preciso pagar boleto hj",conta,alta,negativo,,david
+T012,DAV-17,meu cartao virtual nao passa em site nenhum e quando tento fazer pix pra outra conta da erro de limite diario sendo q nem usei hj,cartao,media,negativo,sim,david
+T013,SIN-14,A fatura do cartão fechou com um valor diferente do que aparece no app. Qual dos dois está certo?,cartao,media,neutro,,sintetico
+T014,SIN-03,"Estou viajando e meu cartão não passa em nenhuma maquininha aqui em Portugal. Estou sem dinheiro nenhum, por favor me ajudem rápido",cartao,alta,negativo,,sintetico
+T015,SIN-13,"Comprei um tênis pela internet, paguei no cartão e a loja nunca entregou. Já faz 40 dias. Quero contestar a compra.",contestacao_fraude,media,negativo,,sintetico
+T016,DAV-18,receberam meu doc mas o saldo da conta continua zerado desde ontem,conta,media,neutro,,david
+T017,SIN-35,"Cancelei uma assinatura mês passado, mas continuaram cobrando no meu cartão. Quero o dinheiro de volta.",contestacao_fraude,media,negativo,,sintetico
+T018,PUB-06,Recebo meu salário em libras. Preciso configurar isso em algum lugar?,outro,baixa,neutro,,publico
+T019,SIN-19,Recebi uma ligação de alguém dizendo ser da Vereda pedindo o código que chegou por SMS. Eu passei o código. O que faço?,contestacao_fraude,alta,negativo,,sintetico
+T020,PUB-24,Cadê o pix que eu fiz?,pix,media,negativo,,publico
+T021,DAV-11,"gente pelo amor de deus me ajuda, cai num golpe do falso gerente agora cedo, fizeram um pix de 2500 da minha conta e pediram emprestimo no meu nome, trava tudo por favor!!",contestacao_fraude,alta,negativo,,david
+T022,SIN-20,Preciso de um extrato oficial para apresentar no financiamento. O app gera isso?,conta,baixa,neutro,,sintetico
+T023,PUB-17,Como eu vejo a cotação do câmbio?,outro,baixa,neutro,,publico
+T024,SIN-33,O rendimento da minha conta não apareceu esse mês. Normalmente cai todo dia 1º.,conta,media,neutro,,sintetico
+T025,SIN-36,Bom dia. Recebi um Pix de um desconhecido no valor de R$ 80 e agora a pessoa está me ligando pedindo para devolver. Como devolvo pelo app?,pix,baixa,neutro,sim,sintetico
+T026,PUB-31,Quantas tentativas eu tenho pra digitar a senha antes de bloquear?,conta,baixa,neutro,,publico
+T027,SIN-04,Como altero o número de celular cadastrado na minha conta? Troquei de chip.,conta,baixa,neutro,,sintetico
+T028,DAV-20,"senha do cartao bloqueada na maquininha e preciso usar hj ainda, como desbloqueia sem ir na agencia?",cartao,alta,neutro,,david
+T029,SIN-05,Pedi a segunda via do cartão há 20 dias e o rastreio não atualiza desde que saiu de São Paulo. Já é a terceira vez que reclamo.,cartao,media,negativo,,sintetico
+T030,SIN-02,Vocês oferecem empréstimo consignado para aposentados?,outro,baixa,neutro,,sintetico
+T031,PUB-01,Como faço pra abrir uma conta pra minha filha?,conta,baixa,neutro,,publico
+T032,SIN-07,Meu celular foi roubado ontem à noite com o app de vocês instalado. Preciso bloquear tudo.,contestacao_fraude,alta,negativo,,sintetico
+T033,SIN-22,Recebi um e-mail com link pedindo para atualizar meus dados da Vereda. Isso é golpe?,contestacao_fraude,baixa,neutro,sim,sintetico
+T034,DAV-01,"fiz um pix de 300 reais agora a pouco e o dinheiro sumiu da minha conta mas n caiu pra pessoa q recebeu, resolve isso pf",pix,alta,negativo,,david
+T035,SIN-26,Como faço para gerar um cartão virtual para compras online?,cartao,baixa,neutro,,sintetico
+T036,PUB-40,Nada passa no meu cartão.,cartao,media,negativo,,publico
+T037,SIN-31,"Tem duas cobranças iguais de R$ 59,90 de um streaming na minha fatura, mas só assino uma vez.",contestacao_fraude,media,negativo,sim,sintetico
+T038,DAV-08,fiz pix errado pra uma chave antiga minha q nem uso mais e tb nao consigo baixar o extrato da conta de outubro,pix,alta,negativo,,david
+T039,DAV-10,adorei ficar 40 min na fila do chat pra atendente derrubar a ligacao e continuar sem conseguir fazer transferencia pix,pix,media,negativo,,david
+T040,DAV-12,pq minha fatura veio 150 reais mais cara se eu paguei o valor total mes passado?,cartao,media,neutro,sim,david
+T041,DAV-03,pix nao funciona,pix,media,negativo,,david
+T042,PUB-15,Tenho um cartão novo e quero desbloquear ele,cartao,baixa,neutro,,publico
+T043,PUB-13,Onde eu troco a senha do cartão?,cartao,baixa,neutro,,publico
+T044,SIN-32,Tem vaga de emprego aberta na Vereda? Queria mandar meu currículo.,outro,baixa,neutro,,sintetico
+T045,SIN-11,Vocês vendem seguro para celular?,outro,baixa,neutro,,sintetico
+T046,PUB-12,Me passa as etapas da verificação de identidade,conta,baixa,neutro,,publico
+T047,PUB-16,O que eu faço se aparecer um pagamento que eu não fiz?,contestacao_fraude,baixa,neutro,,publico
+T048,SIN-18,Abri uma contestação há 15 dias e ainda não tive resposta. Qual o prazo?,contestacao_fraude,media,negativo,,sintetico
+T049,PUB-23,O caixa eletrônico engoliu meu cartão.,cartao,media,negativo,sim,publico
+T050,SIN-28,"Mandei um pix pra chave errada, era pra ser o celular do meu pai e digitei um número trocado. Tem como recuperar? Foram 1.200 reais",pix,alta,negativo,,sintetico
+T051,SIN-06,O cartão está bloqueado desde que errei a senha no caixa eletrônico. Como desbloqueio?,cartao,media,neutro,,sintetico
+T052,PUB-33,Como eu faço um pix pra uma conta e ele dar certo?,pix,baixa,neutro,,publico
+T053,SIN-39,Meu cartão de crédito chegou com o nome escrito errado. Vou conseguir usar assim ou preciso pedir outro?,cartao,media,neutro,,sintetico
+T054,SIN-24,"Apareceu uma compra de R$ 2.349 numa loja de eletrônicos que eu nunca fiz. Bloqueiem meu cartão agora, por favor!",contestacao_fraude,alta,negativo,,sintetico
+T055,SIN-27,Qual o limite de Pix que eu consigo fazer no período noturno?,pix,baixa,neutro,,sintetico
+T056,SIN-16,Não consigo entrar no aplicativo desde a atualização de ontem. Fica carregando e fecha sozinho.,conta,media,neutro,,sintetico
+T057,PUB-32,nao entendo pq o pix falhou,pix,media,neutro,,publico
+T058,SIN-23,Tentei fazer um pix copia e cola de um boleto e deu erro de QR Code inválido três vezes,pix,media,neutro,,sintetico
+T059,PUB-36,Pedi um cartão faz uma semana e ainda não chegou. O que eu faço?,cartao,media,neutro,,publico
+T060,PUB-35,Meu cartão não passou numa das lojas.,cartao,media,neutro,,publico
+T061,PUB-20,Fiz um pagamento que foi cobrado duas vezes em vez de uma.,contestacao_fraude,media,neutro,sim,publico
+T062,SIN-10,Quero aumentar o limite do meu cartão de crédito. Uso há 8 meses e sempre pago a fatura em dia.,cartao,baixa,neutro,,sintetico
+T063,PUB-25,Quero cancelar uma transferência,pix,alta,neutro,sim,publico
+T064,PUB-10,O que eu faço pra parar as transações que não autorizei no meu cartão? Nunca estive no lugar de onde vieram as compras da minha fatura e não fiz nenhuma delas. Por favor me ajudem!,contestacao_fraude,alta,negativo,,publico
+T065,PUB-38,"O serviço de vocês é péssimo,.  Apaguem minha conta,",conta,baixa,negativo,,publico
+T066,PUB-37,Como eu consigo um cartão novo o mais rápido possível pra substituir um que tá pra vencer?,cartao,baixa,neutro,,publico
+T067,PUB-04,Por que vocês precisam confirmar a minha identidade?,conta,baixa,neutro,,publico
+T068,SIN-25,"Parabéns pelo atendimento, a moça que me atendeu semana passada foi muito atenciosa!",outro,baixa,positivo,,sintetico
+T069,SIN-01,O Pix agendado para pagar o aluguel não saiu hoje e o proprietário já está cobrando. Preciso resolver isso urgente!,pix,alta,negativo,,sintetico
+T070,DAV-07,vcs tem vaga pra trabalhar ai no banco? mandei curriculo semana passada,outro,baixa,neutro,,david
+T071,DAV-02,"cade meu cartao?? ja faz 2 semanas q pedi e nd, fora q ja tao cobrando anuidade na fatura sem eu nem ter desbloqueado",cartao,media,negativo,,david
+T072,DAV-14,compra negada msm com limite,cartao,media,neutro,,david
+T073,SIN-08,Vocês cobram alguma tarifa de manutenção de conta?,conta,baixa,neutro,,sintetico
+T074,SIN-34,Gostaria de aumentar meu limite diário de Pix para R$ 10.000. Qual o procedimento?,pix,baixa,neutro,,sintetico
+T075,PUB-18,Tem uma transação que eu não autorizei na minha fatura,contestacao_fraude,alta,neutro,,publico
+T076,SIN-21,Quero cancelar o cartão adicional que fiz para o meu filho.,cartao,baixa,neutro,,sintetico
+T077,SIN-29,Vi um saque de R$ 500 no meu extrato feito num caixa eletrônico em outra cidade. Meu cartão está comigo.,contestacao_fraude,alta,neutro,,sintetico
+T078,PUB-26,Não consigo verificar minha identidade,conta,media,neutro,,publico
+T079,PUB-39,Parece que alguém usou meu cartão! Tem umas transações de uma cidadezinha no meio do nada que eu com certeza não fiz! Por favor impeçam que usem ele agora!,contestacao_fraude,alta,negativo,,publico
+T080,SIN-09,Obrigado pela ajuda de ontem! Só mais uma dúvida: o Pix por aproximação já funciona no app de vocês?,pix,baixa,positivo,sim,sintetico
+T081,PUB-34,Vocês podem me dizer em quais países vocês funcionam?,outro,baixa,neutro,,publico
+T082,PUB-21,Posso contestar um débito automático mesmo percebendo várias semanas depois?,contestacao_fraude,baixa,neutro,,publico
+T083,DAV-04,"parabens pelo otimo servico, bloqueram minha conta do nada sexta a noite e fiquei sem pagar o jantar, show de bola",conta,alta,negativo,,david
+T084,PUB-08,Fiz uma transferência mas acho que o dinheiro se perdeu no caminho.,pix,media,neutro,sim,publico
+T085,PUB-28,Quais moedas dá pra trocar?,outro,baixa,neutro,,publico
+T086,DAV-15,maravilhoso esse sistema de vcs q deixa passar compra internacional de madrugada sem pedir senha e agora diz q tenho q esperar 10 dias pra analisar o estorno,contestacao_fraude,media,negativo,,david
+T087,SIN-15,Vocês têm opção de investimento em CDB ou Tesouro Direto?,outro,baixa,neutro,,sintetico
+T088,PUB-03,Vocês conseguem localizar meu cartão?,cartao,baixa,neutro,,publico
+T089,DAV-13,"quero fechar minha conta corrente, onde clico pq no aplicativo ta impossivel achar",conta,baixa,negativo,,david
+T090,SIN-37,"Não consigo cadastrar minha chave Pix de e-mail, aparece 'chave já vinculada a outra instituição'. Como faço a portabilidade?",pix,baixa,neutro,,sintetico
+T091,SIN-30,"Adorei o cartão novo, mas não estou achando onde ativar a função crédito no app.",cartao,baixa,positivo,sim,sintetico
+T092,SIN-12,Fiz um Pix de R$ 350 para minha irmã ontem às 18h e até agora não caiu na conta dela. O comprovante diz concluído. O que aconteceu?,pix,alta,neutro,,sintetico
+T093,PUB-29,Preciso fazer uma compra normal antes de usar o pagamento por aproximação?,cartao,baixa,neutro,,publico
+T094,PUB-30,Quando o pix vai cair?,pix,media,neutro,,publico
+T095,DAV-16,"ola, gostaria de saber qual o horario de funcionamento das agencias fisicas no feriado",outro,baixa,neutro,,david
+T096,SIN-38,Esqueci minha senha de acesso e o código de recuperação não chega no meu e-mail.,conta,media,neutro,,sintetico
+T097,SIN-17,"Quero encerrar minha conta. Tenho R$ 42 de saldo, como faço para transferir antes?",conta,baixa,neutro,,sintetico
+T098,PUB-27,Por que apareceu um saque aleatório no meu app?,contestacao_fraude,alta,neutro,,publico
+T099,PUB-07,Como faço pra pedir reembolso de uma coisa que comprei?,contestacao_fraude,baixa,neutro,sim,publico
+T100,PUB-02,Preciso atualizar meu endereço.,conta,baixa,neutro,,publico
