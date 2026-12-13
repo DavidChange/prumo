@@ -229,3 +229,20 @@
 ### Pendências
 - Handoff da v2 (agente em LangGraph que consulta o banco da v0).
 - Candidaturas passam a mirar implantação, analista de IA e CS técnico.
+
+## v2 — Agente em LangGraph que consulta o SQL
+
+### 13/12/2026
+- Rascunho de `docs/v2/problema_e_escopo.md`.
+
+### Decisões tomadas (base de dados)
+- A v2 usa só o banco da v0 (`data/prumo.db`). Os 200 tickets da v0 e os 100 textos da v1 não têm chave em comum; juntar as bases abriria escopo e aumentaria o risco de o agente confundir tabelas. A ligação com a v1 fica como próximo passo.
+
+### Decisões tomadas (problema e escopo)
+- "Hoje" é a data de corte (2026-11-30 23:59:59). "Esta semana" é a semana de calendário de segunda a domingo, como na v0; o agente sempre informa o período usado na resposta.
+- Guardrail em código (só um `SELECT`, sem comandos de escrita, só `tickets` e `parametros`, `LIMIT 100` quando faltar) e conexão só leitura como segunda camada.
+- Loop de revisão com até 3 tentativas (consulta recusada, erro ou resultado vazio). Não detecta número plausível e errado: limitação principal.
+- Memória só dentro da conversa; interface no Terminal; modelo Gemini 3.1 Flash-Lite no nível gratuito.
+- 30 perguntas de avaliação: 10 de contagem simples, 6 com datas, 6 baseadas na v0, 4 de continuação e 4 que devem ser recusadas. Gabarito por consultas de referência conferidas antes de rodar o agente.
+- Mediana fora do agente: o SQLite não tem mediana e a consulta tende a sair plausível e errada.
+- `docs/v2/problema_e_escopo.md` fechado.
