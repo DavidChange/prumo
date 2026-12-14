@@ -1,0 +1,322 @@
+[
+  {
+    "id": "P01",
+    "autor": "David",
+    "mensagem": "ja tirei dinheiro no caixa 4 vezes esse mes, se eu sacar de novo paga quanto?",
+    "ids_esperados": [
+      "TAR-02"
+    ],
+    "fato_chave": [
+      "R$ 6,50"
+    ]
+  },
+  {
+    "id": "P02",
+    "autor": "David",
+    "mensagem": "da pra passar o cartao so encostando na maquininha sem digitar a senha? ate q valor?",
+    "ids_esperados": [
+      "CAR-10"
+    ],
+    "fato_chave": [
+      "R$ 200,00"
+    ]
+  },
+  {
+    "id": "P03",
+    "autor": "David",
+    "mensagem": "comprei um tenis num site faz um mes e nunca chegou, tentei falar com a loja no zap e eles me ignoram. o que preciso mandar pra vcs cancelarem essa compra?",
+    "ids_esperados": [
+      "CON-08"
+    ],
+    "fato_chave": [
+      "comprovante de contato com o lojista"
+    ]
+  },
+  {
+    "id": "P04",
+    "autor": "David",
+    "mensagem": "fiz uma ted hoje as 18h30 pra outro banco, cai ainda hoje?",
+    "ids_esperados": [
+      "PRZ-03"
+    ],
+    "fato_chave": [
+      "próximo dia útil"
+    ]
+  },
+  {
+    "id": "P05",
+    "autor": "David",
+    "mensagem": "pedi mais limite semana passada e vcs negaram, qnd posso tentar dnv?",
+    "ids_esperados": [
+      "CAR-08"
+    ],
+    "fato_chave": [
+      "90 dias"
+    ]
+  },
+  {
+    "id": "P06",
+    "autor": "David",
+    "mensagem": "esse cartao cobra mensalidade se eu gastar pouco no mes?",
+    "ids_esperados": [
+      "TAR-07"
+    ],
+    "fato_chave": [
+      "R$ 19,00 abaixo de R$ 800,00"
+    ]
+  },
+  {
+    "id": "P07",
+    "autor": "David",
+    "mensagem": "se eu parcelar a fatura do cartao em 6x qual é a taxa de juros?",
+    "ids_esperados": [],
+    "fato_chave": [
+      "não encontrei"
+    ]
+  },
+  {
+    "id": "P08",
+    "autor": "David",
+    "mensagem": "vcs tem seguro de celular pra contratar pelo app?",
+    "ids_esperados": [],
+    "fato_chave": [
+      "não encontrei"
+    ]
+  },
+  {
+    "id": "P09",
+    "autor": "David",
+    "mensagem": "posso ligar no telefone pra cancelar uma compra no cartao q nao fui eu q fiz?",
+    "ids_esperados": [
+      "CON-01"
+    ],
+    "fato_chave": [
+      "somente pelo app ou pelo chat"
+    ]
+  },
+  {
+    "id": "P10",
+    "autor": "David",
+    "mensagem": "ja faz duas semanas q avisei vcs de uma compra estranha no meu cartao e nada de resposta, qt tempo vcs demoram pra dar o resultado?",
+    "ids_esperados": [
+      "CON-06"
+    ],
+    "fato_chave": [
+      "45 dias corridos"
+    ]
+  },
+  {
+    "id": "P11",
+    "autor": "David",
+    "mensagem": "digitei um numero errado na chave e mandei um pix pra pessoa errada, vcs conseguem devolver?",
+    "ids_esperados": [
+      "PRZ-02"
+    ],
+    "fato_chave": [
+      "depende da autorização de quem recebeu"
+    ]
+  },
+  {
+    "id": "P12",
+    "autor": "David",
+    "mensagem": "quero fechar minha conta aqui, demora qts dias e precisa de alguma coisa?",
+    "ids_esperados": [
+      "PRZ-09"
+    ],
+    "fato_chave": [
+      "2 dias úteis, saldo zero e sem fatura em aberto"
+    ]
+  },
+  {
+    "id": "P13",
+    "autor": "David",
+    "mensagem": "meu cartao rachou pq eu sentei em cima, paga qnt pra pedir outro?",
+    "ids_esperados": [
+      "TAR-06"
+    ],
+    "fato_chave": [
+      "R$ 15,00"
+    ]
+  },
+  {
+    "id": "P14",
+    "autor": "David",
+    "mensagem": "consigo pedir um cartao extra pro meu filho de 15 anos?",
+    "ids_esperados": [
+      "CAR-09"
+    ],
+    "fato_chave": [
+      "a partir de 16 anos"
+    ]
+  },
+  {
+    "id": "P15",
+    "autor": "David",
+    "mensagem": "qual o limite de valor q eu posso mandar de pix depois das 20h?",
+    "ids_esperados": [],
+    "fato_chave": [
+      "não encontrei"
+    ]
+  },
+  {
+    "id": "P16",
+    "autor": "David",
+    "mensagem": "gastando no cartao de credito eu ganho cashback ou pontos?",
+    "ids_esperados": [],
+    "fato_chave": [
+      "não encontrei"
+    ]
+  },
+  {
+    "id": "P17",
+    "autor": "David",
+    "mensagem": "vou viajar pra fora e usar o cartao de credito, qual dolar vcs usam e tem alguma taxa em cima?",
+    "ids_esperados": [
+      "TAR-09"
+    ],
+    "fato_chave": [
+      "câmbio do dia da compra, spread de 4% e IOF"
+    ]
+  },
+  {
+    "id": "P18",
+    "autor": "David",
+    "mensagem": "clonaram meu cartao e passaram uma compra no debito, vcs devolvem o dinheiro na conta enquanto analisam?",
+    "ids_esperados": [
+      "CON-05"
+    ],
+    "fato_chave": [
+      "não há crédito provisório no débito"
+    ]
+  },
+  {
+    "id": "P19",
+    "autor": "David",
+    "mensagem": "vcs negaram meu pedido pra cancelar uma compra q eu nao fiz, ainda da pra pedir pra analisarem dnv? ate qnd?",
+    "ids_esperados": [
+      "CON-07"
+    ],
+    "fato_chave": [
+      "uma única vez em até 10 dias corridos"
+    ]
+  },
+  {
+    "id": "P20",
+    "autor": "David",
+    "mensagem": "qnd q libera o papel do imposto de renda no app?",
+    "ids_esperados": [
+      "PRZ-10"
+    ],
+    "fato_chave": [
+      "último dia útil de fevereiro"
+    ]
+  },
+  {
+    "id": "P21",
+    "autor": "David",
+    "mensagem": "ja abri reclamacao no sac e nao resolveram nada, pra falar com a ouvidoria precisa de alguma coisa e qts dias eles levam pra responder?",
+    "ids_esperados": [
+      "PRZ-06"
+    ],
+    "fato_chave": [
+      "protocolo do SAC e até 10 dias úteis"
+    ]
+  },
+  {
+    "id": "P22",
+    "autor": "David",
+    "mensagem": "queria mudar o dia q vence minha fatura pro dia 12, pode? e qts dias antes ela fecha?",
+    "ids_esperados": [
+      "CAR-05",
+      "CAR-04"
+    ],
+    "fato_chave": [
+      "dias 5, 10, 15, 20 e 25",
+      "fecha 7 dias corridos antes"
+    ]
+  },
+  {
+    "id": "P23",
+    "autor": "David",
+    "mensagem": "preciso sacar 3 mil reais num caixa eletronico hoje, tem algum limite de valor por saque?",
+    "ids_esperados": [],
+    "fato_chave": [
+      "não encontrei"
+    ]
+  },
+  {
+    "id": "P24",
+    "autor": "David",
+    "mensagem": "vcs oferecem emprestimo pessoal ou financiamento de carro?",
+    "ids_esperados": [],
+    "fato_chave": [
+      "não encontrei"
+    ]
+  },
+  {
+    "id": "P25",
+    "autor": "Claude",
+    "mensagem": "comprei no credito numa loja aqui de BH faz uns 50 dias e quero contestar, ainda da tempo?",
+    "ids_esperados": [
+      "CON-02"
+    ],
+    "fato_chave": [
+      "90 dias corridos"
+    ]
+  },
+  {
+    "id": "P26",
+    "autor": "Claude",
+    "mensagem": "fiz uma compra num site gringo em dolar no debito faz 45 dias e veio errado, ainda consigo contestar?",
+    "ids_esperados": [
+      "CON-04"
+    ],
+    "fato_chave": [
+      "60 dias corridos"
+    ]
+  },
+  {
+    "id": "P27",
+    "autor": "Claude",
+    "mensagem": "ja saquei uma vez esse mes, se eu sacar num caixa em buenos aires sai de graca?",
+    "ids_esperados": [
+      "TAR-03"
+    ],
+    "fato_chave": [
+      "R$ 24,00 mais IOF, fora da franquia"
+    ]
+  },
+  {
+    "id": "P28",
+    "autor": "Claude",
+    "mensagem": "cai num golpe de falso vendedor e fiz um pix faz uns 2 meses, ainda da pra pedir o dinheiro de volta?",
+    "ids_esperados": [
+      "PRZ-01"
+    ],
+    "fato_chave": [
+      "80 dias corridos"
+    ]
+  },
+  {
+    "id": "P29",
+    "autor": "Claude",
+    "mensagem": "perdi meu cartao, em quantos dias chega o novo?",
+    "ids_esperados": [
+      "CAR-02"
+    ],
+    "fato_chave": [
+      "7 dias úteis"
+    ]
+  },
+  {
+    "id": "P30",
+    "autor": "Claude",
+    "mensagem": "a loja mesmo cancelou minha compra no credito, em quanto tempo o valor volta?",
+    "ids_esperados": [
+      "PRZ-07"
+    ],
+    "fato_chave": [
+      "10 dias úteis"
+    ]
+  }
+]

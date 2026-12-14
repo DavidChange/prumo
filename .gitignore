@@ -5,3 +5,4 @@ __pycache__/
 *.db
 .vscode/
 *.mov
+data/v3/chroma/

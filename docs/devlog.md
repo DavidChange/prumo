@@ -316,3 +316,31 @@
 - Handoff da v3 (RAG com fonte citada: embeddings, Chroma).
 - Curso da v2 (LangChain Academy, Introduction to LangGraph) não foi feito.
 - Candidaturas passam a mirar também engenheiro de IA júnior.
+
+## v3 — RAG com fonte citada (políticas da Vereda)
+
+### 14/12/2026
+- Início da v3. Conferido antes de escrever: último commit `06966db`, árvore limpa, `main` igual a `origin/main`.
+- `docs/v3/problema_e_escopo.md` escrito pelo Claude e aprovado pelo David.
+
+### Decisões tomadas (problema e escopo)
+- **Entrada isolada:** a v3 não usa a classificação da v1. Mensagem livre do cliente; um tema errado da v1 contaminaria a busca e a avaliação deixaria de medir só o RAG. O filtro por tema vai para a v5 (agente que decide a fonte).
+- **Políticas:** o Claude escreve e o David aprova (opção escolhida pelo David). 4 documentos (tarifas, contestação, prazos, cartão), 8 a 12 itens cada, IDs citáveis, regras verificáveis e regras parecidas com números diferentes de propósito. Risco registrado: sem revisão item a item, a defesa contra regra ambígua é o gabarito do David.
+- **Embeddings:** `gemini-embedding-2` (mesma chave, sem PyTorch; US$ 0,20 por 1 milhão de tokens no pago, conferido em 14/12). Limites diários do nível gratuito não confirmados: conferir no AI Studio. Modelo declarado explicitamente no Chroma (o padrão é pensado para inglês). Embeddings locais entram no plano de implantação como alternativa para clientes com restrição de privacidade.
+- **Gabarito antes:** 30 perguntas. 24 do David, escritas sem ver o prompt (cerca de 6 sem cobertura); 6 pegadinhas do Claude, todas com cobertura, mirando as regras parecidas e reportadas à parte. Cada pergunta: mensagem, IDs esperados, fato-chave. Conferência automática (busca no top-3, citação e fato-chave, "não encontrei") e leitura do David nas divergências; sem juiz com LLM.
+- **Nomes de arquivo:** nomes únicos entre `src/v*` e `tests/v*` mais um teste-guarda; migração para pacotes na v5.
+- **Curso da v3:** *Advanced Retrieval for AI with Chroma* (DeepLearning.AI), aulas 1 a 3, depois de aprovar as políticas e antes do código de busca. Prova: o David explica um motivo pelo qual a busca vetorial traz o trecho errado. Se estiver atrás de plano pago, documentação do Chroma.
+- Propostas do Claude aprovadas junto com o documento: 1 item = 1 trecho; "não encontrei" decidido pelo LLM, sem limiar de distância (calibrar nas 30 perguntas seria ajustar à prova); conferência da citação em código; modelo de resposta igual ao da v2; coleção do Chroma fora do Git.
+- Políticas escritas pelo Claude (4 arquivos, 40 itens em `data/v3/politicas/`) e aprovadas pelo David. Conferência antes da aprovação: IDs únicos e 2 contradições corrigidas (custo da substituição após compra não reconhecida ficou só na TAR-06; CON-05 aponta para a exceção da CON-09).
+- Correção apontada pelo David na aprovação: a TAR-09 usava o câmbio do dia do pagamento da fatura; a regra do Banco Central (Circular 3.918, em vigor desde 01/03/2020) usa o câmbio do dia da compra. A TAR-09 foi ajustada. Lição: política fictícia não pode contrariar regra real do setor, senão a fonte da verdade ensina errado.
+- Regra acrescentada pelo David: a conferência da citação também invalida a resposta que afirma uma regra sem citar nenhum ID (quando não é "não encontrei").
+
+### Pendências
+- Herdadas da v2: perguntas escritas por outra pessoa sem ver o prompt (resolvida em parte na v3); gravar erros intermediários do loop; trocar "atualmente" por "até a data de corte".
+- Cursos da v1 e da v2 não foram feitos.
+- Candidaturas passam a mirar também engenheiro de IA júnior.
+- Curso da v3 (aulas 1 a 3) e prova: o David explicou que a busca vetorial resume cada trecho num vetor só e perde detalhes decisivos (condição, qualificador, negação); regras com o mesmo vocabulário (PRZ-01/PRZ-02, CON-02/03/04) ficam com vetores vizinhos e o distrator pode passar à frente. Ajustes do Claude: uma palavra igual em outro tema também atrai ("estorno" puxa a PRZ-07, hipótese a medir), e o trecho certo pode vir no top-3 em 2º lugar e o LLM escolher o distrator.
+- Na pergunta de aprofundamento, o David separou as métricas: trecho certo em 2º e citação do distrator = busca acerta, fidelidade erra. Medir separado aponta onde consertar: busca falhou → recuperação (chunking, embeddings, texto da política); busca acertou e fidelidade falhou → geração (prompt, escolha entre trechos concorrentes).
+- Gabarito definido antes de qualquer código (`data/v3/gabarito_v3.json`, 30 perguntas): 24 do David em 3 lotes (18 com cobertura: TAR 4, CAR 4, CON 5, PRZ 5; 6 sem cobertura), todas conferidas pelo Claude contra a base sem ajuste; 6 pegadinhas do Claude (P25–P30, marcadas `autor: Claude`) mirando os pares crédito/débito/internacional, saque Brasil/exterior, Pix golpe/engano, entrega do 1º cartão/2ª via e estorno do lojista/crédito provisório.
+- Perguntas sem cobertura do tipo "vizinho" (P07 parcelamento × rotativo da CAR-06; P15 valor de Pix × TAR-04 e "20h" da PRZ-04; P23 valor de saque × TAR-02): o risco esperado é erro de fidelidade (o modelo usar a regra vizinha), não de busca.
+- `data/v3/chroma/` no `.gitignore`.
