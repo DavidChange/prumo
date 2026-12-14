@@ -3,3 +3,4 @@ google-genai==3.9.0
 python-dotenv==1.2.3
 pytest==9.1.1
 langgraph==1.2.25
+chromadb==1.5.9
