@@ -246,3 +246,10 @@
 - 30 perguntas de avaliação: 10 de contagem simples, 6 com datas, 6 baseadas na v0, 4 de continuação e 4 que devem ser recusadas. Gabarito por consultas de referência conferidas antes de rodar o agente.
 - Mediana fora do agente: o SQLite não tem mediana e a consulta tende a sair plausível e errada.
 - `docs/v2/problema_e_escopo.md` fechado.
+
+- Perguntas de avaliação da v2: `data/v2/perguntas.json` (30 perguntas: 10 de contagem simples, 6 com datas, 6 baseadas na v0, 4 de continuação, 4 que devem ser recusadas). Cada uma tem consulta de referência, resposta esperada e, quando há regra de interpretação, o texto da regra.
+- Conferência: as 26 respostas numéricas foram recalculadas de forma independente em pandas a partir do banco: 0 divergências. Bate com os resultados da v0 (35 fora do SLA, conta 22,0%; reincidência conta 17,1%, pix 10,3%) e os três meses somam 200 (64 + 67 + 69).
+
+### Decisões tomadas (perguntas de avaliação)
+- As continuações rodam na mesma conversa de uma pergunta já existente (C01 depois da S02, C02 depois da D02, C03 depois da S04, C04 depois da V05), para o total ficar em 30.
+- As perguntas de SLA e reincidência exigem que o agente receba as regras de negócio da v0 (prazos por prioridade, janela de 30 dias) junto com o esquema.

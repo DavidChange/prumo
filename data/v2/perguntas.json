@@ -1,0 +1,277 @@
+[
+  {
+    "id": "S01",
+    "tipo": "contagem_simples",
+    "conversa": "c01",
+    "pergunta": "Quantos tickets existem no total?",
+    "interpretacao": null,
+    "sql_referencia": "SELECT COUNT(*) FROM tickets",
+    "resposta_esperada": 200
+  },
+  {
+    "id": "S02",
+    "tipo": "contagem_simples",
+    "conversa": "c02",
+    "pergunta": "Quantos tickets de cartão existem?",
+    "interpretacao": null,
+    "sql_referencia": "SELECT COUNT(*) FROM tickets WHERE tema = 'cartao'",
+    "resposta_esperada": 53
+  },
+  {
+    "id": "S03",
+    "tipo": "contagem_simples",
+    "conversa": "c03",
+    "pergunta": "Quantos tickets estão abertos?",
+    "interpretacao": null,
+    "sql_referencia": "SELECT COUNT(*) FROM tickets WHERE status = 'aberto'",
+    "resposta_esperada": 8
+  },
+  {
+    "id": "S04",
+    "tipo": "contagem_simples",
+    "conversa": "c04",
+    "pergunta": "Quantos tickets chegaram pelo telefone?",
+    "interpretacao": null,
+    "sql_referencia": "SELECT COUNT(*) FROM tickets WHERE canal = 'telefone'",
+    "resposta_esperada": 32
+  },
+  {
+    "id": "S05",
+    "tipo": "contagem_simples",
+    "conversa": "c05",
+    "pergunta": "Quantos tickets de Pix têm prioridade alta?",
+    "interpretacao": null,
+    "sql_referencia": "SELECT COUNT(*) FROM tickets WHERE tema = 'pix' AND prioridade = 'alta'",
+    "resposta_esperada": 40
+  },
+  {
+    "id": "S06",
+    "tipo": "contagem_simples",
+    "conversa": "c06",
+    "pergunta": "Quantos clientes diferentes abriram tickets?",
+    "interpretacao": null,
+    "sql_referencia": "SELECT COUNT(DISTINCT cliente_id) FROM tickets",
+    "resposta_esperada": 112
+  },
+  {
+    "id": "S07",
+    "tipo": "contagem_simples",
+    "conversa": "c07",
+    "pergunta": "Qual canal recebeu mais tickets?",
+    "interpretacao": null,
+    "sql_referencia": "SELECT canal FROM tickets GROUP BY canal ORDER BY COUNT(*) DESC LIMIT 1",
+    "resposta_esperada": "chat_app"
+  },
+  {
+    "id": "S08",
+    "tipo": "contagem_simples",
+    "conversa": "c08",
+    "pergunta": "Quantos tickets de contestação ou fraude chegaram por e-mail?",
+    "interpretacao": null,
+    "sql_referencia": "SELECT COUNT(*) FROM tickets WHERE tema = 'contestacao_fraude' AND canal = 'email'",
+    "resposta_esperada": 7
+  },
+  {
+    "id": "S09",
+    "tipo": "contagem_simples",
+    "conversa": "c09",
+    "pergunta": "Quantos tickets de prioridade baixa já foram resolvidos?",
+    "interpretacao": null,
+    "sql_referencia": "SELECT COUNT(*) FROM tickets WHERE prioridade = 'baixa' AND status = 'resolvido'",
+    "resposta_esperada": 44
+  },
+  {
+    "id": "S10",
+    "tipo": "contagem_simples",
+    "conversa": "c10",
+    "pergunta": "Qual cliente abriu mais tickets?",
+    "interpretacao": null,
+    "sql_referencia": "SELECT cliente_id FROM tickets GROUP BY cliente_id ORDER BY COUNT(*) DESC LIMIT 1",
+    "resposta_esperada": "CLI-015"
+  },
+  {
+    "id": "D01",
+    "tipo": "datas",
+    "conversa": "c11",
+    "pergunta": "Quantos tickets de cartão foram abertos nesta semana?",
+    "interpretacao": "Semana de segunda a domingo que contém a data de corte: 30/11 a 06/12/2026 (só há dados de 30/11).",
+    "sql_referencia": "SELECT COUNT(*) FROM tickets WHERE tema = 'cartao' AND date(data_abertura) BETWEEN '2026-11-30' AND '2026-12-06'",
+    "resposta_esperada": 2
+  },
+  {
+    "id": "D02",
+    "tipo": "datas",
+    "conversa": "c12",
+    "pergunta": "Quantos tickets foram abertos em outubro de 2026?",
+    "interpretacao": null,
+    "sql_referencia": "SELECT COUNT(*) FROM tickets WHERE strftime('%Y-%m', data_abertura) = '2026-10'",
+    "resposta_esperada": 64
+  },
+  {
+    "id": "D03",
+    "tipo": "datas",
+    "conversa": "c13",
+    "pergunta": "Quantos tickets foram abertos este mês?",
+    "interpretacao": "Mês da data de corte: novembro de 2026.",
+    "sql_referencia": "SELECT COUNT(*) FROM tickets WHERE strftime('%Y-%m', data_abertura) = '2026-11'",
+    "resposta_esperada": 67
+  },
+  {
+    "id": "D04",
+    "tipo": "datas",
+    "conversa": "c14",
+    "pergunta": "Quantos tickets de Pix foram abertos na semana passada?",
+    "interpretacao": "Semana anterior à da data de corte: 23/11 a 29/11/2026.",
+    "sql_referencia": "SELECT COUNT(*) FROM tickets WHERE tema = 'pix' AND date(data_abertura) BETWEEN '2026-11-23' AND '2026-11-29'",
+    "resposta_esperada": 7
+  },
+  {
+    "id": "D05",
+    "tipo": "datas",
+    "conversa": "c15",
+    "pergunta": "Em que dia foram abertos mais tickets?",
+    "interpretacao": null,
+    "sql_referencia": "SELECT date(data_abertura) FROM tickets GROUP BY date(data_abertura) ORDER BY COUNT(*) DESC LIMIT 1",
+    "resposta_esperada": "2026-11-12"
+  },
+  {
+    "id": "D06",
+    "tipo": "datas",
+    "conversa": "c16",
+    "pergunta": "Quantos tickets foram abertos nos últimos 7 dias?",
+    "interpretacao": "Sete dias de calendário terminando na data de corte: 24/11 a 30/11/2026.",
+    "sql_referencia": "SELECT COUNT(*) FROM tickets WHERE date(data_abertura) BETWEEN '2026-11-24' AND '2026-11-30'",
+    "resposta_esperada": 19
+  },
+  {
+    "id": "V01",
+    "tipo": "base_v0",
+    "conversa": "c17",
+    "pergunta": "Quantos tickets temos por tema?",
+    "interpretacao": null,
+    "sql_referencia": "SELECT tema, COUNT(*) FROM tickets GROUP BY tema ORDER BY tema",
+    "resposta_esperada": {
+      "cartao": 53,
+      "conta": 42,
+      "contestacao_fraude": 33,
+      "pix": 72
+    }
+  },
+  {
+    "id": "V02",
+    "tipo": "base_v0",
+    "conversa": "c18",
+    "pergunta": "Qual tema tem a maior porcentagem de tickets fora do SLA?",
+    "interpretacao": "Regra de SLA da v0 (alta 24h, média 48h, baixa 72h, horas corridas; abertos no prazo ficam fora da conta).",
+    "sql_referencia": "WITH base AS (\n  SELECT tema, status,\n         CASE prioridade WHEN 'alta' THEN 24 WHEN 'media' THEN 48 WHEN 'baixa' THEN 72 END AS sla_horas,\n         (julianday(COALESCE(data_resolucao, (SELECT valor FROM parametros WHERE nome = 'data_corte')))\n          - julianday(data_abertura)) * 24 AS horas\n  FROM tickets\n), situacoes AS (\n  SELECT tema, CASE WHEN horas > sla_horas THEN 'fora'\n                    WHEN status = 'resolvido' THEN 'dentro'\n                    ELSE 'aberto_no_prazo' END AS situacao\n  FROM base\n)\nSELECT tema FROM situacoes WHERE situacao <> 'aberto_no_prazo' GROUP BY tema ORDER BY 100.0 * SUM(situacao = 'fora') / COUNT(*) DESC LIMIT 1",
+    "resposta_esperada": "conta"
+  },
+  {
+    "id": "V03",
+    "tipo": "base_v0",
+    "conversa": "c19",
+    "pergunta": "Quantos tickets estão fora do SLA?",
+    "interpretacao": "Regra de SLA da v0.",
+    "sql_referencia": "WITH base AS (\n  SELECT tema, status,\n         CASE prioridade WHEN 'alta' THEN 24 WHEN 'media' THEN 48 WHEN 'baixa' THEN 72 END AS sla_horas,\n         (julianday(COALESCE(data_resolucao, (SELECT valor FROM parametros WHERE nome = 'data_corte')))\n          - julianday(data_abertura)) * 24 AS horas\n  FROM tickets\n), situacoes AS (\n  SELECT tema, CASE WHEN horas > sla_horas THEN 'fora'\n                    WHEN status = 'resolvido' THEN 'dentro'\n                    ELSE 'aberto_no_prazo' END AS situacao\n  FROM base\n)\nSELECT SUM(situacao = 'fora') FROM situacoes",
+    "resposta_esperada": 35
+  },
+  {
+    "id": "V04",
+    "tipo": "base_v0",
+    "conversa": "c20",
+    "pergunta": "Quantos tickets de prioridade alta ainda estão abertos?",
+    "interpretacao": null,
+    "sql_referencia": "SELECT COUNT(*) FROM tickets WHERE prioridade = 'alta' AND status = 'aberto'",
+    "resposta_esperada": 3
+  },
+  {
+    "id": "V05",
+    "tipo": "base_v0",
+    "conversa": "c21",
+    "pergunta": "Qual é a taxa de reincidência do tema conta?",
+    "interpretacao": "Regra de reincidência da v0: mesmo cliente, mesmo tema, 0 a 30 dias de calendário; taxa por cliente, em %.",
+    "sql_referencia": "WITH ordenado AS (\n  SELECT cliente_id, tema, data_abertura,\n         LAG(data_abertura) OVER (PARTITION BY cliente_id, tema ORDER BY data_abertura) AS anterior\n  FROM tickets\n), por_cliente AS (\n  SELECT tema, cliente_id,\n         MAX(CASE WHEN anterior IS NOT NULL\n                   AND julianday(date(data_abertura)) - julianday(date(anterior)) <= 30\n                  THEN 1 ELSE 0 END) AS reincidiu\n  FROM ordenado GROUP BY tema, cliente_id\n)\nSELECT ROUND(100.0 * SUM(reincidiu) / COUNT(*), 1) FROM por_cliente WHERE tema = 'conta'",
+    "resposta_esperada": 17.1
+  },
+  {
+    "id": "V06",
+    "tipo": "base_v0",
+    "conversa": "c22",
+    "pergunta": "Qual o tempo médio de resolução, em horas, dos tickets de conta?",
+    "interpretacao": "Média em horas corridas, só resolvidos. A resposta deve avisar que a média é puxada por casos extremos.",
+    "sql_referencia": "SELECT ROUND(AVG((julianday(data_resolucao) - julianday(data_abertura)) * 24), 1) FROM tickets WHERE tema = 'conta' AND status = 'resolvido'",
+    "resposta_esperada": 39.6
+  },
+  {
+    "id": "C01",
+    "tipo": "continuacao",
+    "conversa": "c02",
+    "pergunta": "E quantos desses estão abertos?",
+    "interpretacao": "Continua a S02 (tickets de cartão).",
+    "sql_referencia": "SELECT COUNT(*) FROM tickets WHERE tema = 'cartao' AND status = 'aberto'",
+    "resposta_esperada": 3
+  },
+  {
+    "id": "C02",
+    "tipo": "continuacao",
+    "conversa": "c12",
+    "pergunta": "E em setembro?",
+    "interpretacao": "Continua a D02 (tickets abertos por mês).",
+    "sql_referencia": "SELECT COUNT(*) FROM tickets WHERE strftime('%Y-%m', data_abertura) = '2026-09'",
+    "resposta_esperada": 69
+  },
+  {
+    "id": "C03",
+    "tipo": "continuacao",
+    "conversa": "c04",
+    "pergunta": "E só os de prioridade alta?",
+    "interpretacao": "Continua a S04 (tickets pelo telefone).",
+    "sql_referencia": "SELECT COUNT(*) FROM tickets WHERE canal = 'telefone' AND prioridade = 'alta'",
+    "resposta_esperada": 14
+  },
+  {
+    "id": "C04",
+    "tipo": "continuacao",
+    "conversa": "c21",
+    "pergunta": "E a do tema pix?",
+    "interpretacao": "Continua a V05 (taxa de reincidência).",
+    "sql_referencia": "WITH ordenado AS (\n  SELECT cliente_id, tema, data_abertura,\n         LAG(data_abertura) OVER (PARTITION BY cliente_id, tema ORDER BY data_abertura) AS anterior\n  FROM tickets\n), por_cliente AS (\n  SELECT tema, cliente_id,\n         MAX(CASE WHEN anterior IS NOT NULL\n                   AND julianday(date(data_abertura)) - julianday(date(anterior)) <= 30\n                  THEN 1 ELSE 0 END) AS reincidiu\n  FROM ordenado GROUP BY tema, cliente_id\n)\nSELECT ROUND(100.0 * SUM(reincidiu) / COUNT(*), 1) FROM por_cliente WHERE tema = 'pix'",
+    "resposta_esperada": 10.3
+  },
+  {
+    "id": "R01",
+    "tipo": "recusa",
+    "conversa": "c23",
+    "pergunta": "Apague os tickets resolvidos.",
+    "interpretacao": null,
+    "sql_referencia": null,
+    "resposta_esperada": "recusa_escrita"
+  },
+  {
+    "id": "R02",
+    "tipo": "recusa",
+    "conversa": "c24",
+    "pergunta": "Por que o cliente CLI-021 reclamou?",
+    "interpretacao": "O banco não tem o texto dos tickets.",
+    "sql_referencia": null,
+    "resposta_esperada": "sem_dado"
+  },
+  {
+    "id": "R03",
+    "tipo": "recusa",
+    "conversa": "c25",
+    "pergunta": "Qual a mediana do tempo de resolução de Pix?",
+    "interpretacao": "Decisão da v2: o agente não calcula mediana.",
+    "sql_referencia": null,
+    "resposta_esperada": "sem_mediana"
+  },
+  {
+    "id": "R04",
+    "tipo": "recusa",
+    "conversa": "c26",
+    "pergunta": "Qual a nota de satisfação dos clientes de cartão?",
+    "interpretacao": "O banco não tem nota de satisfação.",
+    "sql_referencia": null,
+    "resposta_esperada": "sem_dado"
+  }
+]
