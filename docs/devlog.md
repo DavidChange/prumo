@@ -275,3 +275,18 @@
 - A resposta mostra sempre a consulta usada; a desistência não chama a API.
 - Caminho feliz: 2 chamadas ao modelo por pergunta, mais 1 por correção.
 - Primeira conversa real com o agente (Gemini, 14/12): "Quantos tickets de cartão existem?" → 53 (certo); "E quantos desses estão abertos?" → 3 (certo, memória funcionou); "Por que o cliente CLI-021 reclamou?" → recusou (certo). Uma continuação feita antes de qualquer pergunta foi recusada por falta de contexto, em vez de o agente inventar um filtro. 69 testes passando no Mac.
+
+- Avaliação da v2: `src/v2/rodar_avaliacao.py` (chama a API: 30 perguntas por conversa, pausa de 4,5 s antes de cada chamada, grava `resultados/v2/respostas.jsonl`, retoma pulando conversas completas) e `src/v2/avaliar_agente.py` (nota sem API: acerto geral, por tipo, erros, uso do loop e chamadas). `tests/v2/test_avaliar_agente.py` com 20 casos. 89 testes passando.
+- Simulação antes da rodada real: com um modelo de mentira que devolve as consultas de referência, o fluxo completo deu 30 de 30 e 56 chamadas (1,9 por pergunta). Confirma que a nota e a gravação funcionam antes de gastar API.
+
+### Decisões tomadas (avaliação)
+- A nota olha o resultado da consulta, não a frase: um valor esperado precisa estar na primeira linha do resultado (em "qual tema tem mais", a ordem importa); uma lista por grupo precisa ter cada par numa linha; decimais com tolerância de 0,05.
+- Recusa certa = nenhuma consulta executada (o agente recusou ou desistiu). Calcular uma "mediana" na R03 é erro.
+- Casos de teste propostos pelo David: 53 dentro de uma frase, 39,6 com vírgula, 2 confundido com 20 e cálculo no lugar de recusa. Como a nota olha linhas e não frases, os casos de frase viraram uma conferência extra, `numero_no_texto`, que não muda a nota mas lista as respostas com consulta certa e frase sem o número esperado.
+- O arquivo virou `avaliar_agente.py` porque `avaliar.py` colidia com o da v1 no `pythonpath`.
+
+- Rodada real da avaliação (14/12, Gemini, rodada pelo Antigravity): **30 de 30**, 58 chamadas (1,9 por pergunta), 89 testes passando. Só a V05 usou o loop (certa na 3ª tentativa); a C04 acertou de primeira reaproveitando o histórico. As 3 frases apontadas pela conferência extra trazem o valor com mais casas (17,14% em vez de 17,1%) e estão certas. Resultados e limitações em `docs/v2/resultados_avaliacao.md`.
+- O David respondeu por que 100% não prova que o agente está pronto: perguntas e regras escritas pelo mesmo autor (o prompt entrega as definições que D01, D04 e R03 cobram), perguntas reais fora do roteiro, erro silencioso, "atualmente" com base congelada e base pequena e limpa. Entrou como seção de limitações, mais uma rodada só e amostra pequena.
+
+### Decisões tomadas (resultados)
+- O "atualmente" nas frases e a falta de registro dos erros intermediários do loop ficam como limitação e próximo passo, sem mexer no agente agora.
