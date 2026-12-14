@@ -253,3 +253,14 @@
 ### Decisões tomadas (perguntas de avaliação)
 - As continuações rodam na mesma conversa de uma pergunta já existente (C01 depois da S02, C02 depois da D02, C03 depois da S04, C04 depois da V05), para o total ficar em 30.
 - As perguntas de SLA e reincidência exigem que o agente receba as regras de negócio da v0 (prazos por prioridade, janela de 30 dias) junto com o esquema.
+
+- Guardrail da v2: `src/v2/guardrail.py` (`conferir_consulta`) e `tests/v2/test_guardrail.py`; `pytest.ini` passa a incluir `src/v2`. Quatro conferências: um comando só, começa com SELECT ou WITH, autorizador do SQLite (só leitura de `tickets` e `parametros`) e embrulho com `LIMIT 100`. Conexão só leitura por cima. Testes com banco temporário, sem usar o `prumo.db` nem a API.
+- David propôs os casos de teste: caminho feliz (minúsculas, `;` no final, WITH), teto de 100 linhas mesmo com `LIMIT 5000`, mais de um comando, comando que não é SELECT, tabela fora da lista e ação proibida.
+- Os testes pegaram um erro antes do uso: uma consulta que era só `;` quebrava a função (IndexError) em vez de ser recusada. Corrigido.
+
+### Decisões tomadas (guardrail)
+- Tabelas e ações conferidas pelo autorizador do SQLite, e não por busca de palavras proibidas no texto: a busca recusaria "delete" dentro de um texto entre aspas e não veria o que vem escondido em comentários.
+- O autorizador confere a consulta original; o `LIMIT 100` é aplicado depois, embrulhando a consulta inteira (vale também para um `LIMIT 5000`).
+- Um `PRAGMA` ou `ATTACH` direto já é barrado pela conferência "começa com SELECT ou WITH". Para testar o autorizador, os casos de ação proibida usam escrita escondida depois de um WITH (`WITH x AS (SELECT 1) DELETE ...`) e o PRAGMA disfarçado de tabela (`SELECT * FROM pragma_table_info(...)`).
+- Todas as 26 consultas de referência das perguntas de avaliação precisam passar pelo guardrail (teste próprio).
+- Erro comum de SQL (coluna inexistente, sintaxe) não vira recusa: sobe como erro para o loop de revisão.
