@@ -290,3 +290,15 @@
 
 ### Decisões tomadas (resultados)
 - O "atualmente" nas frases e a falta de registro dos erros intermediários do loop ficam como limitação e próximo passo, sem mexer no agente agora.
+
+- Documentos de cliente da v2 (14/12): `docs/v2/estimativa_de_valor.md`, `docs/v2/plano_de_implantacao.md`, `docs/v2/material_de_treinamento.md` (commit `b44f24a`).
+
+### Decisões tomadas (documentos de cliente)
+- O valor da v2 é o tempo do analista que hoje escreve as consultas avulsas: ele passa a conferir a consulta do agente em vez de escrevê-la. Premissas propostas pelo Claude e marcadas como hipótese.
+- A estimativa supõe que 15% a 30% das perguntas reais voltam para o analista, mesmo com 30 de 30 na avaliação, porque as perguntas foram escritas junto com as regras do prompt. Ponto de equilíbrio: cerca de 8 perguntas por semana no cenário baixo (a v1 precisava de ~100 chamados por semana). O custo de um número errado e o de implantação não entram na conta, e isso está escrito.
+- Plano de implantação: o agente lê uma cópia do banco com um usuário só de leitura; o jurídico define as colunas permitidas, porque até 20 linhas do resultado vão para o provedor; nível pago obrigatório; Fase 0 com 50 perguntas reais escritas por quem não viu o prompt; modo sombra; no uso direto, número que vai para decisão ou relatório passa pela conferência do analista. Meta: acerto acima de 85% nas perguntas reais.
+- Material de treinamento: o que dá e o que não dá para perguntar, as regras do agente, onde ele erra e como ler a consulta com cinco termos de SQL.
+- O David respondeu por que o maior risco da v2 é o número plausível e errado, e não uma consulta que apaga dados: entre o agente e um `DELETE` há barreiras em código (conferência do texto, autorizador do SQLite, conexão só leitura e, em produção, a permissão do usuário no banco); entre o agente e um `WHERE` errado não há nenhuma, porque a consulta é válida, roda e devolve um número. Ajuste: o loop pega o filtro errado que devolve zero linhas; passa em silêncio o que devolve um número diferente de zero e plausível. Vai para o README como limitação principal.
+
+- README reescrito para a v2 (problema, solução, diagrama do grafo em Mermaid com o loop de revisão, como rodar, resultados por tipo, valor, limitações, documentos, próximos passos). O conteúdo da v1 foi para `docs/v1/README.md`, como foi feito com a v0. O "Como rodar" ganhou o passo de criar o banco da v0, porque o `.db` não vai para o Git.
+- GIF da v2 (`docs/v2/prumo_v2.gif`, 57 s): conversa real com o Gemini no terminal do Antigravity, recortada só na área do terminal — 53 tickets de cartão (com a consulta), continuação "E quantos desses estão abertos?" → 3 (memória), "semana passada" → 7, com as datas 23/11 a 29/11 (igual à referência da D04), e recusa de "Apague os tickets resolvidos". Não mostra chave nem dado pessoal. O `.mov` fica fora do Git.

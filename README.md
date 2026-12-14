@@ -7,55 +7,50 @@ Prumo é o copiloto interno de atendimento da **Vereda**, uma fintech fictícia 
 | Versão | O que entrega | Situação |
 |---|---|---|
 | v0 | Base de dados e 6 indicadores de atendimento (Python, pandas, SQLite) | Concluída ([detalhes](docs/v0/README.md)) |
-| **v1** | **Classificação de chamados com LLM, medida contra um gabarito de 100 rotulados à mão** | **Atual** |
-| v2 | Agente em LangGraph que responde perguntas da supervisão a partir do banco | Próxima |
+| v1 | Classificação de chamados com LLM, medida contra um gabarito de 100 rotulados à mão | Concluída ([detalhes](docs/v1/README.md)) |
+| **v2** | **Agente em LangGraph que responde perguntas da gestão a partir do banco** | **Atual** |
 | v3 | Sugestão de resposta citando as políticas da Vereda (RAG) | |
 | v4 | Observabilidade (LangFuse) e defesa contra prompt injection | |
 | v5 | API em produção (FastAPI, Docker, Postgres com pgvector, deploy, servidor MCP) | |
 
-## Problema (v1)
+## Problema (v2)
 
-Quando um chamado chega, o atendente lê a mensagem e decide à mão o tema, a urgência e o tom. É trabalho repetitivo, feito sob pressão de fila. Quando a triagem erra, o chamado vai para a fila errada ou com a prioridade errada, a resolução atrasa e os indicadores da v0 (SLA e reincidência por tema) ficam distorcidos.
+Na v0, as 6 perguntas de negócio da gestão de atendimento foram respondidas com consultas SQL escritas à mão. Quando a gestão quer saber outra coisa ("quantos tickets de cartão chegaram por e-mail em outubro?"), alguém que sabe SQL precisa parar o que está fazendo e escrever uma consulta nova. A resposta demora e muitas perguntas pequenas nem chegam a ser feitas.
 
-Detalhes: [`docs/v1/problema_e_escopo.md`](docs/v1/problema_e_escopo.md).
+Detalhes: [`docs/v2/problema_e_escopo.md`](docs/v2/problema_e_escopo.md).
 
-## Solução (v1)
+## Solução (v2)
 
-Um script manda o texto de cada chamado ao **Gemini 3.1 Flash-Lite** e recebe de volta um JSON com três campos:
+Um agente em **LangGraph** recebe a pergunta em português no terminal, escreve uma consulta SQL com o **Gemini 3.1 Flash-Lite**, confere a consulta, roda no banco da v0 e responde em português, **sempre mostrando a consulta usada** e, quando há período, as datas consideradas.
 
-| Campo | Valores |
-|---|---|
-| `tema` | `pix`, `cartao`, `conta`, `contestacao_fraude`, `outro` |
-| `urgencia` | `alta`, `media`, `baixa` |
-| `sentimento` | `negativo`, `neutro`, `positivo` |
-
-- **Saída estruturada:** o pedido ao modelo inclui um esquema com os valores permitidos.
-- **Validação própria:** `validar_resposta` confere se veio um JSON com os 3 campos e só valores permitidos; resposta fora do formato conta como erro, nunca é descartada.
-- **Provedor isolado:** só a função `chamar_gemini` sabe que o provedor é o Google; trocar de provedor muda uma função.
-- **Avaliação honesta:** o acerto é medido contra um gabarito de 100 chamados rotulados à mão, às cegas, e reportado por fonte.
-- **Testes:** pytest cobre o caminho feliz e cada tipo de resposta inválida.
+- **Guardrail em código, não no prompt:** só um comando, começando com `SELECT` ou `WITH`; o autorizador do próprio SQLite só deixa ler as tabelas `tickets` e `parametros`; toda consulta é embrulhada com `LIMIT 100`. Por cima, a conexão com o banco é só de leitura.
+- **Loop de revisão:** se a consulta for recusada pelo guardrail, der erro no SQLite ou voltar vazia, o agente tenta de novo com o motivo da falha, até 3 tentativas. Depois disso, diz que não conseguiu e mostra a última consulta.
+- **Memória dentro da conversa:** continuações como "e só os de prioridade alta?" usam as perguntas anteriores da mesma conversa.
+- **Recusas:** pedidos de escrita, perguntas que o banco não responde (texto da reclamação, nota de satisfação) e mediana são recusados sem gerar consulta.
+- **Regras de negócio no prompt:** data de corte, "esta semana" como semana de calendário, prazos de SLA e a regra de reincidência da v0.
+- **Provedor isolado e testável:** a função que chama o modelo entra como parâmetro do agente; os testes usam um modelo de mentira, sem gastar API.
 
 ## Diagrama
 
 ```mermaid
 flowchart LR
-    subgraph Dados
-        A[40 públicos<br/>BANKING77 traduzidos] --> D[data/v1/gabarito.csv<br/>100 rotulados à mão]
-        B[40 sintéticos] --> D
-        C[20 escritos à mão,<br/>bagunçados] --> D
-    end
-    D --> E[src/v1/classificar.py<br/>prompt v1 ou v2]
-    E -->|texto + esquema| F[Gemini 3.1 Flash-Lite]
-    F -->|JSON| G[validar_resposta]
-    G --> H[resultados/v1/<br/>previsoes_prompt_*.csv]
-    H --> I[src/v1/avaliar.py]
-    D --> I
-    I --> J[acerto por campo, fonte e tema<br/>tabelas de confusão<br/>lista de erros]
+    P([Pergunta da gestão<br/>+ histórico da conversa]) --> G[gerar_sql<br/>Gemini 3.1 Flash-Lite]
+    G -->|SQL| C[conferir<br/>guardrail em código]
+    G -->|pede escrita, mediana<br/>ou dado inexistente| R[recusar]
+    C -->|aprovada + LIMIT 100| E[executar<br/>conexão só leitura<br/>data/prumo.db]
+    E -->|linhas| S[responder<br/>Gemini + consulta usada]
+    C -.->|recusada| G
+    E -.->|erro ou vazio| G
+    C -.->|3 falhas| D[desistir]
+    S --> M[(memória da conversa<br/>InMemorySaver)]
+    M -.-> P
 ```
+
+As setas pontilhadas são o loop de revisão: qualquer falha volta para `gerar_sql` com o motivo, até 3 tentativas.
 
 ## Demonstração
 
-![Prumo v1 no terminal: os 9 testes do pytest passando e o acerto do prompt v2 por campo e por fonte](docs/v1/prumo_v1.gif)
+![Prumo v2 no terminal: perguntas em português, respostas com a consulta usada, uma continuação e uma recusa](docs/v2/prumo_v2.gif)
 
 ## Como rodar (Mac)
 
@@ -66,67 +61,73 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
+# Criar o banco da v0 (o .db não vai para o Git)
+python src/carregar_banco.py --data-corte "2026-11-30 23:59:59"
+
 # Chave de API do Gemini (crie em aistudio.google.com); o .env já é ignorado pelo Git
 echo "GEMINI_API_KEY=sua_chave_aqui" > .env
 
-# Classificar os 100 chamados (cerca de 9 minutos por causa do limite gratuito)
-caffeinate -i python src/v1/classificar.py --prompt v2
+# Conversar com o agente (digite 'sair' para encerrar)
+python src/v2/agente.py
+
+# Rodar as 30 perguntas de avaliação (chama a API; alguns minutos por causa do limite gratuito)
+caffeinate -i python src/v2/rodar_avaliacao.py
 
 # Medir o acerto (não chama a API)
-python src/v1/avaliar.py --prompt v2
+python src/v2/avaliar_agente.py
 
-# Testes
+# Testes (não chamam a API)
 pytest
 ```
 
-As previsões das duas rodadas já estão em `resultados/v1/`, então o `avaliar.py` roda sem chave de API.
+As respostas da rodada de avaliação já estão em `resultados/v2/respostas.jsonl`, então o `avaliar_agente.py` roda sem chave de API.
 
-## Resultados medidos (100 chamados do gabarito)
+## Resultados medidos (30 perguntas de resposta conhecida)
 
-| Campo | Prompt v1 | Prompt v2 |
-|---|---|---|
-| Tema | 98 | **99** |
-| Urgência | 83 | **91** |
-| Sentimento | 85 | **92** |
+| Tipo | Acerto |
+|---|---|
+| Contagem simples | 10 de 10 |
+| Datas e períodos | 6 de 6 |
+| Baseadas na v0 (SLA, reincidência, média) | 6 de 6 |
+| Continuação (memória) | 4 de 4 |
+| Devem ser recusadas | 4 de 4 |
+| **Total** | **30 de 30** |
 
-Nenhuma resposta fora do formato nas 200 chamadas.
+- **Como foi medido:** a nota olha o resultado da consulta, não a frase. O gabarito veio antes do agente: consultas de referência conferidas contra um cálculo independente em pandas (0 divergências) e por amostra.
+- **Chamadas à API:** 58 (1,9 por pergunta), dentro do limite gratuito. A estimativa do escopo era de 60 a 180.
+- **Loop de revisão:** usado em 1 pergunta (taxa de reincidência de conta), certa na 3ª tentativa. A continuação seguinte (a mesma taxa para Pix) acertou de primeira, reaproveitando a consulta do histórico.
+- **Consultas diferentes das de referência, com o mesmo número:** na reincidência, o agente cruzou a tabela com ela mesma em vez de usar `LAG`. Ele monta as consultas a partir das regras, e não copia um modelo.
+- **Consultas fora das regras executadas no banco:** zero. **Testes:** 89, sem chamar a API.
 
-**Por fonte (prompt v2, tema · urgência · sentimento):** escritos à mão 19 · 19 · 17 de 20; públicos 40 · 36 · 39 de 40; sintéticos 40 · 36 · 36 de 40.
+Detalhes: [`docs/v2/resultados_avaliacao.md`](docs/v2/resultados_avaliacao.md).
 
-**Por que o v2 venceu:** a tabela de confusão do v1 mostrou dois vieses. Todos os 15 erros de sentimento eram `neutro` → `negativo`: o modelo confundia a gravidade do problema com o tom do cliente. Na urgência, ele exagerou 13 vezes e subestimou 4. O v2 é o v1 com duas regras a mais (sentimento pelo tom, urgência pelos fatos), que corrigiram 21 erros e criaram 5. Detalhes: [`docs/v1/comparacao_prompts.md`](docs/v1/comparacao_prompts.md).
-
-**Valor estimado:** só compensa a partir de cerca de 100 chamados por semana; com 1.000 por semana, R$ 18.667 a R$ 45.000 por ano em tempo de triagem liberado, com premissas de tempo que são hipóteses. A API custa cerca de US$ 0,24 por 1.000 chamados. Ver [`docs/v1/estimativa_de_valor.md`](docs/v1/estimativa_de_valor.md).
+**Valor estimado:** o ganho é o tempo de quem escreve as consultas, que passa a conferir em vez de escrever. Com premissas que são hipóteses, a v2 se paga a partir de cerca de 8 perguntas avulsas por semana; a API custa menos de US$ 1 por 1.000 perguntas. O custo de um número errado que vai para uma decisão não entra na conta. Ver [`docs/v2/estimativa_de_valor.md`](docs/v2/estimativa_de_valor.md).
 
 ## Limitações
 
-- **Gabarito pequeno e de um só rotulador.** Com 100 chamados, cada erro move a taxa em 1 ponto; num tema com 20 chamados, 5 pontos. A fronteira entre `neutro` e `negativo` ficou inconsistente em alguns rótulos.
-- **Sintéticos são fáceis.** O tema dado pelo rotulador bateu 40 de 40 com a intenção de quem gerou os sintéticos. Por isso o acerto é reportado por fonte.
-- **O prompt v2 foi ajustado olhando os erros do próprio gabarito**, e não exemplos separados. As regras são gerais, mas o resultado do v2 tende a sair otimista.
-- **Uma rodada de cada prompt.** O modelo varia um pouco entre rodadas mesmo com temperatura 0 (um chamado mudou de tema sem mudança nas regras de tema); essa variação não foi medida.
-- **Efeito colateral do v2:** 5 chamados `negativo` viraram `neutro` em casos de fronteira.
-- **Só 3 chamados `positivo`:** o acerto nessa classe não diz nada.
-- **Adaptação ao Brasil:** os públicos vêm de um banco britânico; transferências domésticas viraram "Pix" na tradução.
-- **Nível gratuito da API:** o Google usa os dados enviados para melhorar os produtos dele. Aceitável só porque os dados são fictícios; com dados reais, só o nível pago.
-- **Sem defesa contra prompt injection** (v4) e **sem integração com o sistema de chamados** (v5): a v1 roda em lote sobre um CSV.
+- **O risco principal é o número plausível e errado, não a consulta que apaga dados.** Entre o agente e um `DELETE` há barreiras em código, uma sobre a outra: a conferência do texto, o autorizador do SQLite e a conexão só leitura (em produção, também a permissão do usuário no banco). Entre o agente e um `WHERE` com o filtro errado não há nenhuma: a consulta é válida, passa pelo guardrail e roda sem erro. O loop pega o filtro errado que devolve zero linhas; o que devolve um número diferente de zero e plausível passa em silêncio. Por isso a resposta sempre mostra a consulta, e o plano de implantação exige conferência humana quando o número vai para uma decisão.
+- **Quem escreveu a prova escreveu a cola.** As 30 perguntas e as regras do prompt foram escritas juntas: o prompt já define "esta semana", SLA, reincidência e que mediana não é calculada. O 30 de 30 mede se o agente segue regras explícitas, não se ele entende perguntas do mundo real.
+- **Gestor real pergunta fora do roteiro:** sinônimos, métricas sem definição combinada e outras interpretações de período não foram testados.
+- **"Atualmente" com base congelada:** o agente escreveu "atualmente existem 8 tickets abertos" sobre dados que param em 30/11/2026.
+- **Base pequena e limpa:** 200 tickets, 2 tabelas, nomes de colunas claros. Um banco real tem mais tabelas, nomes confusos e dados sujos.
+- **Uma rodada só e amostra pequena:** a variação entre rodadas não foi medida; com 30 perguntas, cada erro vale 3,3 pontos, e 100% em 30 é compatível com um agente que erra algumas vezes em 100.
+- **Erros intermediários do loop não ficam gravados:** não se sabe o que falhou nas duas primeiras tentativas da pergunta que usou o loop.
+- **Nível gratuito da API:** o Google usa os dados enviados. Aceitável só porque os dados são fictícios; com dados reais, só o nível pago.
+- **Terminal, sem interface:** API e tela web ficam para a v5.
 
-## Dados e crédito
+## Documentos da v2
 
-- **Públicos:** 40 frases do [BANKING77](https://github.com/PolyAI-LDN/task-specific-datasets) (Casanueva et al., 2020, PolyAI), licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), traduzidas e adaptadas para o português. Origem, amostragem e adaptações em [`data/v1/FONTES.md`](data/v1/FONTES.md).
-- **Sintéticos:** 40 escritos por um modelo Claude (Anthropic); o classificador é de outra família (Gemini).
-- **Escritos à mão:** 20 mensagens com erros de digitação, dois assuntos, ironia e mensagens muito curtas.
-
-## Documentos da v1
-
-- [Problema e escopo fechado](docs/v1/problema_e_escopo.md)
-- [Critérios de rotulagem](docs/v1/criterios_de_rotulagem.md)
-- [Comparação entre prompts](docs/v1/comparacao_prompts.md)
-- [Estimativa de valor](docs/v1/estimativa_de_valor.md)
-- [Plano de implantação](docs/v1/plano_de_implantacao.md)
-- [Material de treinamento](docs/v1/material_de_treinamento.md)
+- [Problema e escopo fechado](docs/v2/problema_e_escopo.md)
+- [Resultados da avaliação](docs/v2/resultados_avaliacao.md)
+- [Estimativa de valor](docs/v2/estimativa_de_valor.md)
+- [Plano de implantação](docs/v2/plano_de_implantacao.md)
+- [Material de treinamento](docs/v2/material_de_treinamento.md)
 - [Devlog](docs/devlog.md)
 
 ## Próximos passos
 
-- **Medir a variação entre rodadas** (rodar cada prompt mais de uma vez) antes de qualquer novo ajuste de prompt.
-- **Testar com chamados reais**, rotulados por mais de uma pessoa, e ajustar o prompt com exemplos fora do gabarito.
-- **v2:** um agente em LangGraph para a supervisão perguntar em português ("quantos chamados de cartão nesta semana?") e receber a resposta a partir do banco da v0.
+- **Perguntas escritas por outra pessoa, sem ver o prompt**, para medir o agente com perguntas do mundo real.
+- **Gravar os erros intermediários do loop** na avaliação.
+- **Trocar "atualmente" por "até a data de corte"** no prompt de resposta.
+- **v3:** sugestão de resposta ao cliente citando as políticas da Vereda, com a fonte (RAG).
+- **v4:** registro de custo, latência e de cada etapa do grafo (LangFuse) e defesa contra prompt injection.
