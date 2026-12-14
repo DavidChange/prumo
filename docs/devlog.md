@@ -264,3 +264,14 @@
 - Um `PRAGMA` ou `ATTACH` direto já é barrado pela conferência "começa com SELECT ou WITH". Para testar o autorizador, os casos de ação proibida usam escrita escondida depois de um WITH (`WITH x AS (SELECT 1) DELETE ...`) e o PRAGMA disfarçado de tabela (`SELECT * FROM pragma_table_info(...)`).
 - Todas as 26 consultas de referência das perguntas de avaliação precisam passar pelo guardrail (teste próprio).
 - Erro comum de SQL (coluna inexistente, sintaxe) não vira recusa: sobe como erro para o loop de revisão.
+
+- Agente da v2: `src/v2/agente.py` (LangGraph 1.2.25) e `tests/v2/test_agente.py` (8 testes com modelo de mentira); `langgraph==1.2.25` no `requirements.txt`. Nós: `gerar_sql`, `conferir` (guardrail), `executar`, `responder`, `recusar` e `desistir`. Arestas condicionais mandam de volta para `gerar_sql` em qualquer falha (JSON inválido, recusa do guardrail, erro do SQLite, resultado vazio), até 3 tentativas. Memória com `InMemorySaver` (uma conversa = um `thread_id`); o histórico usa `operator.add` para acumular os turnos. Conversa no Terminal com `python src/v2/agente.py`.
+
+### Decisões tomadas (agente)
+- O Gemini é chamado pelo `google-genai` (o mesmo da v1), e não pelo `langchain-google-genai`: uma dependência a menos e código já conhecido. O LangGraph não exige o LangChain nos nós.
+- A função que chama o modelo entra como parâmetro em `construir_agente`, para os testes usarem um modelo de mentira, sem gastar API.
+- O modelo devolve JSON com `sql` ou `recusa`; perguntas sem dado no banco, de mediana ou de escrita são recusadas sem gerar consulta.
+- As regras da v0 (SLA, reincidência, data de corte e períodos) vão no prompt junto com as tabelas.
+- A resposta mostra sempre a consulta usada; a desistência não chama a API.
+- Caminho feliz: 2 chamadas ao modelo por pergunta, mais 1 por correção.
+- Primeira conversa real com o agente (Gemini, 14/12): "Quantos tickets de cartão existem?" → 53 (certo); "E quantos desses estão abertos?" → 3 (certo, memória funcionou); "Por que o cliente CLI-021 reclamou?" → recusou (certo). Uma continuação feita antes de qualquer pergunta foi recusada por falta de contexto, em vez de o agente inventar um filtro. 69 testes passando no Mac.
