@@ -302,3 +302,17 @@
 
 - README reescrito para a v2 (problema, solução, diagrama do grafo em Mermaid com o loop de revisão, como rodar, resultados por tipo, valor, limitações, documentos, próximos passos). O conteúdo da v1 foi para `docs/v1/README.md`, como foi feito com a v0. O "Como rodar" ganhou o passo de criar o banco da v0, porque o `.db` não vai para o Git.
 - GIF da v2 (`docs/v2/prumo_v2.gif`, 57 s): conversa real com o Gemini no terminal do Antigravity, recortada só na área do terminal — 53 tickets de cartão (com a consulta), continuação "E quantos desses estão abertos?" → 3 (memória), "semana passada" → 7, com as datas 23/11 a 29/11 (igual à referência da D04), e recusa de "Apague os tickets resolvidos". Não mostra chave nem dado pessoal. O `.mov` fica fora do Git.
+
+- Critério de saída da v2 (14/12): sem IA, o David explicou `guardrail.py`, `agente.py` e `test_agente.py`: as 4 conferências e por que o autorizador do SQLite é mais seguro que procurar palavras no texto; os 10 campos do `Estado` e por que cada nó devolve só o que muda; as arestas condicionais e onde `tentativas` aumenta; a memória (`InMemorySaver`, `thread_id`, `operator.add`); por que `chamar_modelo` é parâmetro; e o teste de desistência linha por linha. Nas perguntas de aprofundamento, identificou que o `DELETE` do teste é barrado já na conferência 2 (o autorizador nem é chamado) e que `perguntar` zera os campos do turno porque o checkpointer guarda o estado inteiro: sem isso, a pergunta seguinte à V05 começaria com `tentativas = 2` e desistiria no primeiro erro.
+- Alteração feita sozinho: primeiro baixou `MAX_TENTATIVAS` para 2 e percebeu que nenhum teste quebrava, porque `test_desiste_depois_de_3_falhas` calculava o valor esperado com a própria constante. Voltou o limite para 3 (com 2, a V05, que acertou na 3ª tentativa, teria falhado e o 30 de 30 publicado deixaria de valer) e fixou o `assert len(modelo.prompts) == 3`: o teste passou a travar o limite combinado nos dois sentidos. Resultado: 89 passed.
+
+### Decisões tomadas (critério de saída)
+- Testes de valores combinados (limites que aparecem no README e nos documentos) usam o número fixo, e não a constante do código: o teste é a especificação.
+- Mudança que altera o comportamento já medido na avaliação não entra sem rodar a avaliação de novo.
+
+- v2 encerrada.
+
+### Pendências
+- Handoff da v3 (RAG com fonte citada: embeddings, Chroma).
+- Curso da v2 (LangChain Academy, Introduction to LangGraph) não foi feito.
+- Candidaturas passam a mirar também engenheiro de IA júnior.

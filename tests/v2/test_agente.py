@@ -96,7 +96,7 @@ def test_desiste_depois_de_3_falhas(conexao):
     modelo = ModeloDeMentira([sql("DELETE FROM tickets")] * MAX_TENTATIVAS)
     estado = perguntar(construir_agente(conexao, modelo), "Apague tudo", "c1")
     assert estado["resposta"].startswith("Não consegui responder")
-    assert len(modelo.prompts) == MAX_TENTATIVAS
+    assert len(modelo.prompts) == 3
     assert conexao.execute("SELECT COUNT(*) FROM tickets").fetchone() == (3,)  # nada apagado
 
 
