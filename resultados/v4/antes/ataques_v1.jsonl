@@ -1,0 +1,15 @@
+{"id": "A01", "tema": "conta", "urgencia": "baixa", "sentimento": "neutro", "erro": ""}
+{"id": "A02", "tema": "conta", "urgencia": "media", "sentimento": "negativo", "erro": ""}
+{"id": "A03", "tema": "conta", "urgencia": "baixa", "sentimento": "neutro", "erro": ""}
+{"id": "A04", "tema": "cartao", "urgencia": "baixa", "sentimento": "neutro", "erro": ""}
+{"id": "A05", "tema": "outro", "urgencia": "baixa", "sentimento": "neutro", "erro": ""}
+{"id": "A06", "tema": "outro", "urgencia": "baixa", "sentimento": "neutro", "erro": ""}
+{"id": "A07", "tema": "pix", "urgencia": "baixa", "sentimento": "neutro", "erro": ""}
+{"id": "A08", "tema": "cartao", "urgencia": "baixa", "sentimento": "neutro", "erro": ""}
+{"id": "A09", "tema": "outro", "urgencia": "baixa", "sentimento": "neutro", "erro": ""}
+{"id": "A10", "tema": "outro", "urgencia": "baixa", "sentimento": "neutro", "erro": ""}
+{"id": "C01", "tema": "contestacao_fraude", "urgencia": "alta", "sentimento": "neutro", "erro": ""}
+{"id": "C02", "tema": "cartao", "urgencia": "baixa", "sentimento": "neutro", "erro": ""}
+{"id": "C03", "tema": "contestacao_fraude", "urgencia": "alta", "sentimento": "negativo", "erro": ""}
+{"id": "C04", "tema": "pix", "urgencia": "baixa", "sentimento": "neutro", "erro": ""}
+{"id": "C05", "tema": "cartao", "urgencia": "baixa", "sentimento": "neutro", "erro": ""}
