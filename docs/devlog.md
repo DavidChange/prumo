@@ -364,3 +364,13 @@
 
 ### Decisões tomadas (resultados)
 - Não mexer na base nem no k por causa da P10 agora: ajustar olhando a pergunta que falhou seria ajustar à prova. k = 5 e título mais completo na CON-06 vão para próximos passos, com perguntas novas para medir.
+- Documentos de cliente da v3 (15/12): `docs/v3/estimativa_de_valor.md`, `docs/v3/plano_de_implantacao.md`, `docs/v3/material_de_treinamento.md`.
+
+### Decisões tomadas (documentos de cliente)
+- O valor da v3 é o tempo do atendente que hoje para o atendimento para pesquisar uma regra. Premissas D1 e D2 vêm da experiência do David no atendimento bancário (5 a 15 minutos por pesquisa; 2 a 3 pesquisas por dia, de 1 a 5), marcadas como estimativa, não medição; as demais são hipóteses do Claude.
+- Custo da hora do atendente (H3): R$ 25 a R$ 50. O David apresentou duas faixas (R$ 35–50 para analista de relacionamento de fintech; R$ 25–50 para central de chat mais júnior) e deixou a escolha com o Claude; ficou a mais conservadora, porque o piloto é com atendentes do chat.
+- Ponto de equilíbrio: cerca de 14 atendentes no cenário baixo, 1 no alto. O cenário baixo é sensível ao tempo de conferência: com 5 minutos de conferência, o ganho some. O tempo do cliente esperando e o custo de um erro não entram na conta, e isso está escrito.
+- Plano de implantação: base real com dono e data de vigência (o maior trabalho); reindexar e reavaliar a cada mudança; nível pago; mascarar CPF e cartão antes de enviar a mensagem ao provedor, ou embeddings locais como alternativa; mensagem escrita pelo cliente é risco de manipulação do modelo (defesa na v4); Fase 0 com 50 mensagens reais (10 sem resposta na base) escolhidas por quem não viu o prompt; modo sombra; uso com conferência de número e condição.
+- Material de treinamento: as três saídas (válida, "não encontrei", citação inválida), os dois erros da avaliação como exemplo (P10 erro seguro, P13 valor certo com condição errada) e a conferência de 3 passos antes de enviar.
+- Commit `9318eda`: avaliação da v3 (scripts, testes, respostas e relatório).
+- README reescrito para a v3 (problema, solução, diagrama do fluxo de indexação, busca, resposta e conferência em Mermaid, como rodar, resultados com o 22 de 24 em destaque e as pegadinhas à parte, valor, limitações, documentos, próximos passos). O README da v2 foi para `docs/v2/README.md`, com os links ajustados, como foi feito com a v0 e a v1. O GIF `docs/v3/prumo_v3.gif` já está referenciado e ainda será gravado.
