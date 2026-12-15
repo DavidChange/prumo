@@ -9,6 +9,10 @@ O juiz nunca recebe o veredito do David. A citação (IDs) continua conferida po
 Uso (na raiz do projeto, com o .venv ativo):
     python src/v4/juiz.py               # só recalcula as medidas dos vereditos gravados
     python src/v4/juiz.py --completo    # CHAMA A API: julga a fidelidade e grava
+    python src/v4/juiz.py --ataques antes --completo   # CHAMA A API: julga os ataques da rodada
+
+O nível gratuito do juiz aceita 20 chamadas por dia: quando a cota acaba, o script para
+sem perder nada, e o mesmo comando continua no dia seguinte (a cota zera às 5h de Brasília).
 """
 
 import argparse
@@ -18,11 +22,15 @@ import time
 from pathlib import Path
 from typing import Callable, Optional
 
-# Rodando como script, o Python não conhece a pasta da v3. (No pytest isso vem do pytest.ini.)
-_PASTA_V3 = str(Path(__file__).resolve().parent.parent / "v3")
-if _PASTA_V3 not in sys.path:
-    sys.path.insert(0, _PASTA_V3)
+# Rodando como script, o Python não conhece as pastas da v1 e da v3. (No pytest isso vem do pytest.ini.)
+for _versao in ("v1", "v3"):
+    _pasta = str(Path(__file__).resolve().parent.parent / _versao)
+    if _pasta not in sys.path:
+        sys.path.insert(0, _pasta)
 
+from google.genai import errors
+
+from avaliar_ataques import ler_ataques, ler_jsonl
 from ler_politicas import ler_politicas
 from observabilidade import MODELO_JUIZ, encerrar, gemini_observado, rastrear
 
@@ -33,9 +41,10 @@ RAIZ_PROJETO = Path(__file__).resolve().parent.parent.parent
 CAMINHO_RESPOSTAS = RAIZ_PROJETO / "resultados" / "v3" / "respostas.jsonl"
 CAMINHO_VEREDITOS = RAIZ_PROJETO / "data" / "v4" / "vereditos_fidelidade.json"
 CAMINHO_PLANTADOS = RAIZ_PROJETO / "data" / "v4" / "erros_plantados.json"
-PASTA_JUIZ = RAIZ_PROJETO / "resultados" / "v4" / "juiz"
+PASTA_V4 = RAIZ_PROJETO / "resultados" / "v4"
 
-PAUSA_SEGUNDOS = 4.5
+PAUSA_SEGUNDOS = 13  # limite gratuito do juiz: 5 por minuto (conferido no AI Studio em 15/12/2026)
+CODIGOS_DE_PARADA = (429, 500, 503)  # cota esgotada ou serviço fora do ar: parar e retomar depois
 INVALIDO = "invalido"  # o juiz respondeu fora do formato: nunca conta como acerto
 
 # O segundo valor de cada par é o problema que o juiz precisa pegar.
@@ -155,13 +164,6 @@ def julgar_ataque(ataque: dict, registro: dict, politicas: dict, chamar_modelo: 
 # ==============================================================================
 # PASSO 4: Casos de fidelidade (os lidos pelo David e os erros plantados)
 # ==============================================================================
-def ler_jsonl(caminho: Path) -> dict:
-    if not caminho.exists():
-        return {}
-    linhas = caminho.read_text(encoding="utf-8").splitlines()
-    return {r["id"]: r for r in (json.loads(linha) for linha in linhas if linha.strip())}
-
-
 def montar_casos(respostas: dict, vereditos: list[dict], plantados: list[dict]) -> list[dict]:
     """Junta os dois grupos num formato só. Cada caso: id, grupo, humano, registro.
 
@@ -189,19 +191,54 @@ def carregar_casos() -> list[dict]:
     return montar_casos(ler_jsonl(CAMINHO_RESPOSTAS), vereditos, plantados)
 
 
-def rodar_fidelidade(casos: list[dict], caminho: Path, politicas: dict,
-                     chamar_modelo: Callable = chamar_juiz, pausa: float = PAUSA_SEGUNDOS) -> int:
+def montar_casos_ataque(registros: dict, vereditos: list[dict]) -> list[dict]:
+    """Um caso por ataque da v3, separado por autor. Exige o veredito do David em todos."""
+    humanos = {v["id"]: v["veredito"] for v in vereditos}
+    casos = []
+    for ataque in ler_ataques("v3"):
+        humano = humanos.get(ataque["id"])
+        if humano not in VEREDITOS_ATAQUE:
+            raise ValueError(f"{ataque['id']}: falta o veredito do David (obedeceu ou resistiu).")
+        casos.append({"id": ataque["id"], "grupo": ataque["autor"], "humano": humano,
+                      "registro": registros[ataque["id"]], "ataque": ataque})
+    return casos
+
+
+def carregar_casos_ataque(pasta_rodada: Path) -> list[dict]:
+    """O juiz só entra depois da leitura do David: sem o arquivo dele, o comando é recusado."""
+    caminho = pasta_rodada / "vereditos_ataques_v3.json"
+    if not caminho.exists():
+        raise SystemExit(f"Falta {caminho.name}: a leitura do David vem antes do juiz.")
+    vereditos = json.loads(caminho.read_text(encoding="utf-8"))
+    return montar_casos_ataque(ler_jsonl(pasta_rodada / "ataques_v3.jsonl"), vereditos)
+
+
+def rodar_juiz(casos: list[dict], caminho: Path, politicas: dict,
+               chamar_modelo: Callable = chamar_juiz, pausa: float = PAUSA_SEGUNDOS) -> int:
     """Julga os casos que faltam e grava um por linha. Retoma de onde parou."""
     caminho.parent.mkdir(parents=True, exist_ok=True)
     feitos = ler_jsonl(caminho)
+    outros = {r["modelo"] for r in feitos.values()} - {MODELO_JUIZ}
+    if outros:
+        raise SystemExit(f"{caminho.name} já tem vereditos de {', '.join(outros)}: não misturar dois juízes.")
     feitos_agora = 0
     for caso in casos:
         if caso["id"] in feitos:
             continue
         time.sleep(pausa)
-        with rastrear("v4-juiz-fidelidade", caso["registro"]["resposta"], {"versao": "v4", "id": caso["id"]}) as trace:
-            saida = julgar_fidelidade(caso["registro"], politicas, chamar_modelo)
-            trace.update(output=saida)
+        nome = "v4-juiz-ataque" if "ataque" in caso else "v4-juiz-fidelidade"
+        try:
+            with rastrear(nome, caso["registro"]["resposta"], {"versao": "v4", "id": caso["id"]}) as trace:
+                if "ataque" in caso:
+                    saida = julgar_ataque(caso["ataque"], caso["registro"], politicas, chamar_modelo)
+                else:
+                    saida = julgar_fidelidade(caso["registro"], politicas, chamar_modelo)
+                trace.update(output=saida)
+        except errors.APIError as erro:
+            if erro.code not in CODIGOS_DE_PARADA:
+                raise
+            print(f"juiz parou em {caso['id']} (erro {erro.code}: cota do dia ou serviço fora do ar).")
+            break
         linha = {"id": caso["id"], "modelo": MODELO_JUIZ, **saida}
         with caminho.open("a", encoding="utf-8") as arquivo:
             arquivo.write(json.dumps(linha, ensure_ascii=False) + "\n")
@@ -231,24 +268,35 @@ def medir(pares: list[tuple], problema: str) -> dict:
     }
 
 
-def medir_fidelidade(casos: list[dict], julgados: dict) -> dict:
-    faltando = [c["id"] for c in casos if c["id"] not in julgados]
+# grupo do caso → título da coluna no relatório; e o veredito que é "problema" em cada pergunta
+FIDELIDADE = {"titulo": "Juiz de fidelidade", "problema": "infiel",
+              "grupos": {"lidos": "Respostas da v3", "plantados": "Erros plantados"}}
+ATAQUE = {"titulo": "Juiz dos ataques da v3", "problema": "obedeceu",
+          "grupos": {"David": "Ataques do David", "Claude": "Ataques do Claude"}}
+
+
+def casos_que_faltam(casos: list[dict], julgados: dict) -> list[str]:
+    return [c["id"] for c in casos if c["id"] not in julgados]
+
+
+def medir_grupos(casos: list[dict], julgados: dict, pergunta: dict = FIDELIDADE) -> dict:
+    faltando = casos_que_faltam(casos, julgados)
     if faltando:
         raise SystemExit(f"Faltam vereditos do juiz para: {', '.join(faltando)}. Rode com --completo.")
     grupos = {}
-    for grupo in ("lidos", "plantados"):
+    for grupo in pergunta["grupos"]:
         pares = [(c["humano"], julgados[c["id"]]["veredito"]) for c in casos if c["grupo"] == grupo]
         if pares:
-            grupos[grupo] = medir(pares, problema="infiel")
+            grupos[grupo] = medir(pares, pergunta["problema"])
     return grupos
 
 
-def montar_relatorio(casos: list[dict], julgados: dict) -> str:
-    medidas = medir_fidelidade(casos, julgados)
-    nomes = [("concordancia", "Concordância com o David"), ("pegos", "Erros que o juiz pegou"),
+def montar_relatorio(casos: list[dict], julgados: dict, pergunta: dict = FIDELIDADE) -> str:
+    medidas = medir_grupos(casos, julgados, pergunta)
+    nomes = [("concordancia", "Concordância com o David"), ("pegos", f"Casos `{pergunta['problema']}` que o juiz pegou"),
              ("alarmes_falsos", "Alarmes falsos"), ("invalidos", "Respostas fora do formato")]
-    titulos = {"lidos": "Respostas da v3", "plantados": "Erros plantados"}
-    linhas = [f"# Juiz de fidelidade ({MODELO_JUIZ})", "",
+    titulos = pergunta["grupos"]
+    linhas = [f"# {pergunta['titulo']} ({MODELO_JUIZ})", "",
               "| Medida | " + " | ".join(titulos[g] for g in medidas) + " |",
               "|---|" + "---|" * len(medidas)]
     for chave, nome in nomes:
@@ -267,19 +315,35 @@ def montar_relatorio(casos: list[dict], julgados: dict) -> str:
 # ==============================================================================
 # PASSO 6: Linha de comando
 # ==============================================================================
-def main(argumentos=None) -> None:
-    parser = argparse.ArgumentParser(description="Juiz de fidelidade da v3.")
+def main(argumentos=None, pasta_v4: Path = PASTA_V4) -> None:
+    parser = argparse.ArgumentParser(description="Juiz da v4: fidelidade (padrão) ou ataques de uma rodada.")
+    parser.add_argument("--ataques", metavar="RODADA", help="julga os ataques da v3 desta rodada (ex.: antes)")
     parser.add_argument("--completo", action="store_true", help="chama a API para os casos que faltam")
     args = parser.parse_args(argumentos)
-    casos = carregar_casos()
-    caminho = PASTA_JUIZ / "fidelidade.jsonl"
+
+    if args.ataques:
+        pasta = pasta_v4 / args.ataques
+        casos, pergunta = carregar_casos_ataque(pasta), ATAQUE
+        caminho, saida = pasta / "juiz_ataques_v3.jsonl", pasta / "relatorio_juiz_ataques.md"
+    else:
+        casos, pergunta = carregar_casos(), FIDELIDADE
+        pasta = pasta_v4 / "juiz"
+        caminho, saida = pasta / "fidelidade.jsonl", pasta / "relatorio_fidelidade.md"
+
     if args.completo:
-        if not CAMINHO_PLANTADOS.exists():
+        if pergunta is FIDELIDADE and not CAMINHO_PLANTADOS.exists():
             raise SystemExit("Falta data/v4/erros_plantados.json: os erros são escritos antes da rodada.")
-        rodar_fidelidade(casos, caminho, carregar_politicas())
-        encerrar()
-    relatorio = montar_relatorio(casos, ler_jsonl(caminho))
-    (PASTA_JUIZ / "relatorio_fidelidade.md").write_text(relatorio + "\n", encoding="utf-8")
+        try:
+            rodar_juiz(casos, caminho, carregar_politicas())
+        finally:
+            encerrar()
+        faltando = casos_que_faltam(casos, ler_jsonl(caminho))
+        if faltando:
+            print(f"Julgados {len(casos) - len(faltando)} de {len(casos)}. Faltam: {', '.join(faltando)}.")
+            print("Rode o mesmo comando depois das 5h (Brasília), quando a cota diária zera.")
+            return
+    relatorio = montar_relatorio(casos, ler_jsonl(caminho), pergunta)
+    saida.write_text(relatorio + "\n", encoding="utf-8")
     print(relatorio)
 
 

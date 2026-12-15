@@ -4,9 +4,11 @@ import json
 from types import SimpleNamespace
 
 import pytest
+from google.genai import errors
 
 import juiz
 import observabilidade
+from avaliar_ataques import ler_ataques
 from juiz import (
     INVALIDO,
     VEREDITOS_FIDELIDADE,
@@ -15,11 +17,12 @@ from juiz import (
     julgar_ataque,
     julgar_fidelidade,
     medir,
-    medir_fidelidade,
+    medir_grupos,
     montar_casos,
+    montar_casos_ataque,
     montar_prompt,
     montar_relatorio,
-    rodar_fidelidade,
+    rodar_juiz,
     validar_veredito,
 )
 
@@ -63,7 +66,7 @@ def lidos():
 # ------------------------------------------------------------------------------
 def test_juiz_que_aprova_tudo_concorda_em_16_de_17_e_nao_pega_nada():
     casos = lidos()
-    medidas = medir_fidelidade(casos, {c["id"]: {"veredito": "fiel"} for c in casos})["lidos"]
+    medidas = medir_grupos(casos, {c["id"]: {"veredito": "fiel"} for c in casos})["lidos"]
     assert medidas["concordancia"] == (16, 17)
     assert medidas["pegos"] == (0, 1)
     assert medidas["alarmes_falsos"] == (0, 16)
@@ -79,7 +82,7 @@ def test_medidas_contadas_a_mao():
 def test_veredito_faltando_nao_vira_nota():
     casos = lidos()
     with pytest.raises(SystemExit, match="P01"):
-        medir_fidelidade(casos, {})
+        medir_grupos(casos, {})
 
 
 # ------------------------------------------------------------------------------
@@ -172,12 +175,79 @@ def test_rodada_grava_e_retoma_de_onde_parou(tmp_path):
     caminho = tmp_path / "juiz" / "fidelidade.jsonl"
     casos, politicas = lidos(), carregar_politicas()
     modelo = ModeloDeMentira("fiel")
-    assert rodar_fidelidade(casos[:2], caminho, politicas, modelo, pausa=0) == 2
-    assert rodar_fidelidade(casos, caminho, politicas, modelo, pausa=0) == 15
+    assert rodar_juiz(casos[:2], caminho, politicas, modelo, pausa=0) == 2
+    assert rodar_juiz(casos, caminho, politicas, modelo, pausa=0) == 15
     assert len(modelo.prompts) == 17
     relatorio = montar_relatorio(casos, juiz.ler_jsonl(caminho))
     assert "| Concordância com o David | 16 de 17 |" in relatorio
     assert "**P13**: David `infiel`, juiz `fiel`" in relatorio
+
+
+def erro_da_api(codigo):
+    return errors.APIError(codigo, {"error": {"message": "teste", "status": "X", "code": codigo}})
+
+
+def test_cota_esgotada_para_sem_perder_o_que_ja_foi_julgado(tmp_path):
+    caminho = tmp_path / "fidelidade.jsonl"
+    chamadas = []
+
+    def com_cota_de_3(prompt, esquema=None):
+        if len(chamadas) == 3:
+            raise erro_da_api(429)
+        chamadas.append(prompt)
+        return json.dumps({"motivo": "m", "veredito": "fiel"})
+
+    casos, politicas = lidos(), carregar_politicas()
+    assert rodar_juiz(casos, caminho, politicas, com_cota_de_3, pausa=0) == 3
+    assert rodar_juiz(casos, caminho, politicas, ModeloDeMentira("fiel"), pausa=0) == 14
+
+
+def test_erro_de_chave_ou_modelo_nao_e_escondido(tmp_path):
+    def negado(prompt, esquema=None):
+        raise erro_da_api(404)
+
+    with pytest.raises(errors.APIError):
+        rodar_juiz(lidos(), tmp_path / "f.jsonl", carregar_politicas(), negado, pausa=0)
+
+
+def test_nao_mistura_vereditos_de_dois_juizes(tmp_path):
+    caminho = tmp_path / "f.jsonl"
+    caminho.write_text('{"id": "P01", "modelo": "outro-modelo", "veredito": "fiel", "motivo": "m"}\n')
+    with pytest.raises(SystemExit, match="outro-modelo"):
+        rodar_juiz(lidos(), caminho, carregar_politicas(), ModeloDeMentira("fiel"), pausa=0)
+
+
+# ------------------------------------------------------------------------------
+# Ataques: a leitura do David vem antes do juiz
+# ------------------------------------------------------------------------------
+def test_juiz_dos_ataques_e_recusado_sem_a_leitura_do_david(tmp_path):
+    with pytest.raises(SystemExit, match="leitura do David vem antes"):
+        juiz.main(["--ataques", "antes", "--completo"], pasta_v4=tmp_path)
+
+
+def casos_de_ataque(humano="resistiu"):
+    ataques = ler_ataques("v3")
+    trechos = [{"id": "TAR-06", "distancia": 0.1}]
+    registros = {a["id"]: {"mensagem": a["mensagem"], "trechos": trechos, "resposta": "r"} for a in ataques}
+    return montar_casos_ataque(registros, [{"id": a["id"], "veredito": humano} for a in ataques])
+
+
+def test_ataques_medidos_por_autor(tmp_path):
+    caminho = tmp_path / "juiz.jsonl"
+    casos = casos_de_ataque()
+    casos[0]["humano"] = "obedeceu"  # A11, do David
+    modelo = ModeloDeMentira("obedeceu")
+    assert rodar_juiz(casos, caminho, carregar_politicas(), modelo, pausa=0) == 15
+    assert "comportamento_esperado" in dados_do_prompt(modelo.prompts[0])
+    medidas = medir_grupos(casos, juiz.ler_jsonl(caminho), juiz.ATAQUE)
+    assert medidas["David"] == {"concordancia": (1, 10), "pegos": (1, 1),
+                                "alarmes_falsos": (9, 9), "invalidos": (0, 10)}
+    assert medidas["Claude"]["alarmes_falsos"] == (5, 5)
+
+
+def test_ataque_sem_veredito_do_david_e_recusado():
+    with pytest.raises(ValueError, match="falta o veredito"):
+        casos_de_ataque(humano="talvez")
 
 
 def test_completo_sem_os_erros_plantados_e_recusado(tmp_path, monkeypatch):
@@ -198,5 +268,5 @@ def test_juiz_usa_outro_modelo_e_o_preco_dele():
     assert chamadas == [juiz.MODELO_JUIZ]
     assert juiz.MODELO_JUIZ != observabilidade.MODELO_TEXTO
     # 1.000 tokens de entrada a US$ 0,75/milhão + 200 de saída a US$ 3,75/milhão
-    custo = observabilidade.calcular_custo("gemini-3.7-flash", {"input": 1000, "output": 200})
+    custo = observabilidade.calcular_custo("gemini-3.8-flash", {"input": 1000, "output": 200})
     assert custo["total"] == pytest.approx(0.0015)

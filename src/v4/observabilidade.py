@@ -30,12 +30,12 @@ load_dotenv(RAIZ_PROJETO / ".env")  # GEMINI_API_KEY e chaves do LangFuse; nunca
 
 MODELO_TEXTO = "gemini-3.1-flash-lite"
 MODELO_EMBEDDING = "gemini-embedding-2"
-MODELO_JUIZ = "gemini-3.7-flash"  # diferente do modelo julgado (decisão da v4)
+MODELO_JUIZ = "gemini-3.8-flash"  # diferente do modelo julgado (decisão da v4)
 TAMANHO_LOTE = 20  # igual ao da v3
 
 # Preço pago em US$ por 1 milhão de tokens. Conferido em 15/12/2026 (Flash-Lite)
 # e em 14/12/2026 (embedding). Se o Google mudar o preço, atualizar aqui e a data.
-# Juiz: preço promocional até 31/12/2026, lido em 15/12 na tabela do Google Cloud;
+# Juiz: preço promocional até 31/12/2026, conferido em 15/12 em sites de terceiros;
 # a partir de 01/01/2027 passa a 1.50 (entrada) e 7.50 (saída).
 PRECOS_POR_MILHAO = {
     MODELO_TEXTO: {"input": 0.25, "output": 1.50},

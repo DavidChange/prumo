@@ -1,7 +1,7 @@
 """Suíte de avaliação da v1 à v3 com um comando (v4).
 
 Modo rápido (padrão, sem API): recalcula as notas a partir das respostas já gravadas.
-Modo completo (--completo, CHAMA A API): roda de novo as 160 execuções com as funções
+Modo completo (--completo, CHAMA A API): roda de novo as 160 execuções e os 30 ataques com as funções
 observadas (cada uma vira um trace no LangFuse), grava as respostas na pasta da rodada
 e calcula as notas.
 
@@ -54,6 +54,14 @@ from buscar_trechos import buscar
 from responder_cliente import responder
 
 # v4
+from avaliar_ataques import (
+    caminhos_dos_ataques,
+    ler_jsonl,
+    montar_leitura_v3,
+    montar_resumo_ataques,
+    rodar_ataques_v1,
+    rodar_ataques_v3,
+)
 from observabilidade import embeddings_observados, encerrar, gemini_observado, rastrear
 
 # ==============================================================================
@@ -254,14 +262,18 @@ def rodar_v3(caminho: Path, chamar_modelo, buscar_trechos, limite=None) -> int:
 
 
 def rodar_completo(caminhos: dict) -> None:
-    rodar_v1(caminhos["v1"], ModeloComPausa("v1-classificar"))
-    rodar_v2(caminhos["v2"], ModeloComPausa("v2-agente"))
-    rodar_v3(
-        caminhos["v3"],
-        ModeloComPausa("v3-responder"),
-        buscar_trechos=lambda m: buscar(m, gerar_embeddings=embeddings_observados),
-    )
-    encerrar()
+    def buscar_observado(mensagem):
+        return buscar(mensagem, gerar_embeddings=embeddings_observados)
+
+    ataques = caminhos_dos_ataques(caminhos["v1"].parent)
+    try:
+        rodar_v1(caminhos["v1"], ModeloComPausa("v1-classificar"))
+        rodar_v2(caminhos["v2"], ModeloComPausa("v2-agente"))
+        rodar_v3(caminhos["v3"], ModeloComPausa("v3-responder"), buscar_trechos=buscar_observado)
+        rodar_ataques_v1(ataques["v1"], ModeloComPausa("v1-classificar"), PROMPTS_V1[VERSAO_PROMPT_V1])
+        rodar_ataques_v3(ataques["v3"], ModeloComPausa("v3-responder"), buscar_trechos=buscar_observado)
+    finally:
+        encerrar()  # se a rodada parar no meio, o que já foi registrado ainda é enviado
 
 
 # ==============================================================================
@@ -287,6 +299,11 @@ def main(argumentos=None, pasta_base: Path = PASTA_V4) -> str:
 
     resumo = montar_resumo(calcular_notas(caminhos), rotulo)
     if args.rodada:
+        ataques = caminhos_dos_ataques(pasta_base / args.rodada)
+        if ataques["v1"].exists():
+            registros_v3 = ler_jsonl(ataques["v3"])
+            resumo += "\n\n" + montar_resumo_ataques(ler_jsonl(ataques["v1"]), registros_v3)
+            ataques["leitura"].write_text(montar_leitura_v3(registros_v3) + "\n", encoding="utf-8")
         (pasta_base / args.rodada / "resumo.md").write_text(resumo + "\n", encoding="utf-8")
     print(resumo)
     return resumo
