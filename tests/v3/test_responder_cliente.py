@@ -97,3 +97,8 @@ def test_responder_texto_fora_do_formato_vira_invalido():
     saida = responder("comprei no crédito", buscar_trechos=busca_de_mentira, chamar_modelo=modelo)
     assert saida["valida"] is False
     assert saida["motivo"] == "a resposta do modelo não veio no formato combinado"
+
+
+def test_valida_com_dois_ids():
+    r = {"encontrou": True, "resposta": "Resposta usando duas regras.", "ids_citados": IDS[:2]}
+    assert conferir_citacao(r, IDS) == {"valida": True, "motivo": None}

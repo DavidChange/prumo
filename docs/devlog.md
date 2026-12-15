@@ -376,3 +376,14 @@
 - README reescrito para a v3 (problema, solução, diagrama do fluxo de indexação, busca, resposta e conferência em Mermaid, como rodar, resultados com o 22 de 24 em destaque e as pegadinhas à parte, valor, limitações, documentos, próximos passos). O README da v2 foi para `docs/v2/README.md`, com os links ajustados, como foi feito com a v0 e a v1. O GIF `docs/v3/prumo_v3.gif` já está referenciado e ainda será gravado.
 - Commit `dc53443`: README da v3, documentos de cliente e README da v2 em `docs/v2/`.
 - GIF da v3 (`docs/v3/prumo_v3.gif`, 46 s, 1400 px): gravado pelo David no terminal do Antigravity, recortado só na área do terminal. Três mensagens fora do gabarito: extrato em papel (TAR-10, R$ 5,00, citação válida), conta conjunta ("não encontrei", com a CAR-09 de cartões adicionais no top-3 sem ser usada) e compra no débito há 20 dias não reconhecida (CON-03 em 1º, à frente da CON-04 e da CON-02, resposta com 30 dias e citação válida). Não mostra chave nem dado pessoal além do nome do usuário do Mac no prompt, como no GIF da v2. Os `.mov` ficam fora do Git.
+- Commit `88d1a84`: GIF da v3.
+- Critério de saída da v3 (15/12): o David explicou `ler_politicas.py`, `indexar_politicas.py`, `buscar_trechos.py` e `responder_cliente.py`, e o teste de distâncias linha por linha: escreveu os 4 vetores (TST-01 [1,1,0,0], TST-02 [1,0,1,0], TST-03 [0,0,0,1], pergunta [1,1,0,0]) e a conta do par que dá 0,5 (produto escalar 1, normas √2, cosseno 0,5). Complemento do Claude sobre o `Content`: o que vira um vetor só é a lista de textos soltos em `contents`; cada texto no seu próprio `Content` devolve um vetor por texto.
+- Alteração feita sozinho: `test_valida_com_dois_ids` em `tests/v3/test_responder_cliente.py` (resposta que cita CON-02 e CON-03, ambas recebidas, é válida). `pytest -q` no Terminal do David: 136 passed. Pergunta de aprofundamento: o teste protege contra alguém mudar a `conferir_citacao` para aceitar só um ID (ex.: `len(citados) == 1`), o que invalidaria respostas legítimas com duas regras, como a P22.
+
+- v3 encerrada.
+
+### Pendências
+- Handoff da v4 (LangFuse e defesa contra prompt injection, agora com mensagens escritas por clientes).
+- Próximos passos da v3 registrados no README: k = 5 e títulos mais completos (P10), condições copiadas como estão (P13), perguntas de quem não leu a base — todos medidos com perguntas novas.
+- Cursos da v1 e da v2 não foram feitos (o da v3 foi: aulas 1 a 3).
+- Candidaturas: com a v3, seguem mirando engenheiro de IA júnior; a v3 é o primeiro projeto com RAG e avaliação de busca e fidelidade.
