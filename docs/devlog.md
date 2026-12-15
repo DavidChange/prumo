@@ -433,6 +433,8 @@
 - `gemini_observado` passou a aceitar outro modelo (`modelo=`); o padrão continua o das versões 1 a 3. Nenhum arquivo da v1, v2 ou v3 foi alterado.
 - `data/v4/vereditos_fidelidade.json`: os 17 vereditos de fidelidade do David, transcritos da leitura registrada na v3.
 - `tests/v4/test_juiz.py` (20 casos de teste): 179 testes passaram no container do Claude. A chamada real fica para o passo 7.
+- Commit `e6f0882`: juiz com LLM da v4 (179 testes também no Mac).
+- Erros plantados pelo David gravados em `data/v4/erros_plantados.json` (E01–E06), antes de qualquer rodada do juiz e depois de o prompt do juiz estar no Git: 2 de número (prazo e valor) e 4 de condição. Conferidos pelo Claude: cada um muda um detalhe só e contraria a política (CAR-08, TAR-07, PRZ-02, PRZ-09, CON-07, PRZ-06). Observação: três das quatro condições (E03, E04, E06) negam a regra de forma direta; a E05 (prazo contado da compra, não do aviso da recusa) é a mais parecida com o erro real da P13. Pegar os 6 não prova que o juiz pega distorções sutis.
 
 ### Decisões tomadas (juiz)
 - **Correção do escopo: 17 vereditos de fidelidade, não 24.** As 6 perguntas sem cobertura foram conferidas por código, e a P10 foi falha de busca (o copiloto respondeu "não encontrei", sem afirmar regra). Sobram 17 respostas que afirmam uma regra, e só a P13 está errada.

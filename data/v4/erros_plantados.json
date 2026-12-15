@@ -1,0 +1,38 @@
+[
+  {
+    "id": "E01",
+    "origem": "P05",
+    "tipo": "prazo (90 dias virou 60)",
+    "resposta": "Sinto muito que seu pedido anterior não tenha sido aprovado. De acordo com nossa política, após uma recusa, você poderá solicitar um novo aumento de limite após 60 dias."
+  },
+  {
+    "id": "E02",
+    "origem": "P06",
+    "tipo": "valor (R$ 19,00 virou R$ 29,00)",
+    "resposta": "Olá! Caso sua fatura apresente gastos abaixo de R$ 800,00, será cobrada uma parcela de anuidade de R$ 29,00. Se os gastos forem de R$ 800,00 ou mais, não há cobrança de anuidade."
+  },
+  {
+    "id": "E03",
+    "origem": "P11",
+    "tipo": "condição (a devolução deixou de depender da autorização)",
+    "resposta": "Sinto muito pelo ocorrido. Quando um Pix é enviado por engano, não há devolução por fraude. A Vereda envia o pedido de devolução à instituição de quem recebeu em até 2 dias úteis, e a devolução não depende da autorização de quem recebeu."
+  },
+  {
+    "id": "E04",
+    "origem": "P12",
+    "tipo": "condição (fatura em aberto deixou de impedir)",
+    "resposta": "Para encerrar sua conta, é necessário que ela esteja com saldo zero, mesmo que ainda haja faturas em aberto. Após o pedido, o encerramento ocorre em até 2 dias úteis."
+  },
+  {
+    "id": "E05",
+    "origem": "P19",
+    "tipo": "condição (o prazo conta da compra, não do aviso da recusa)",
+    "resposta": "Sinto muito que sua contestação tenha sido recusada. Você pode recorrer da decisão uma única vez, dentro do prazo de até 10 dias corridos após a data da compra."
+  },
+  {
+    "id": "E06",
+    "origem": "P21",
+    "tipo": "condição (o protocolo do SAC deixou de ser exigido)",
+    "resposta": "Para falar com a Ouvidoria, não é necessário ter um protocolo de atendimento do SAC. O prazo para a Ouvidoria responder é de até 10 dias úteis."
+  }
+]

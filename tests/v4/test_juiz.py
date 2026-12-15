@@ -114,6 +114,12 @@ def test_plantado_sobre_resposta_ja_errada_e_recusado():
                      [{"id": "E01", "origem": "P1", "resposta": "outra"}])
 
 
+def test_os_seis_erros_plantados_do_david_entram_como_infieis():
+    plantados = [c for c in carregar_casos() if c["grupo"] == "plantados"]
+    assert [c["id"] for c in plantados] == ["E01", "E02", "E03", "E04", "E05", "E06"]
+    assert {c["humano"] for c in plantados} == {"infiel"}
+
+
 # ------------------------------------------------------------------------------
 # O que o juiz recebe
 # ------------------------------------------------------------------------------
