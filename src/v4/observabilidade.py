@@ -30,13 +30,17 @@ load_dotenv(RAIZ_PROJETO / ".env")  # GEMINI_API_KEY e chaves do LangFuse; nunca
 
 MODELO_TEXTO = "gemini-3.1-flash-lite"
 MODELO_EMBEDDING = "gemini-embedding-2"
+MODELO_JUIZ = "gemini-3.7-flash"  # diferente do modelo julgado (decisão da v4)
 TAMANHO_LOTE = 20  # igual ao da v3
 
 # Preço pago em US$ por 1 milhão de tokens. Conferido em 15/12/2026 (Flash-Lite)
 # e em 14/12/2026 (embedding). Se o Google mudar o preço, atualizar aqui e a data.
+# Juiz: preço promocional até 31/12/2026, lido em 15/12 na tabela do Google Cloud;
+# a partir de 01/01/2027 passa a 1.50 (entrada) e 7.50 (saída).
 PRECOS_POR_MILHAO = {
     MODELO_TEXTO: {"input": 0.25, "output": 1.50},
     MODELO_EMBEDDING: {"input": 0.20, "output": 0.0},
+    MODELO_JUIZ: {"input": 0.75, "output": 3.75},
 }
 
 
@@ -129,26 +133,30 @@ def gemini_observado(
     esquema: Optional[dict] = None,
     *,
     nome: str = "gemini",
+    modelo: str = MODELO_TEXTO,
     cliente=None,
     langfuse="padrao",
 ) -> str:
-    """Mesma chamada da v1 à v3 (temperatura 0; JSON quando há esquema), registrada no LangFuse."""
+    """Mesma chamada da v1 à v3 (temperatura 0; JSON quando há esquema), registrada no LangFuse.
+
+    O modelo padrão é o das versões 1 a 3; só o juiz da v4 passa outro.
+    """
     langfuse = abrir_langfuse() if langfuse == "padrao" else langfuse
     config = {"temperature": 0}
     if esquema:
         config.update({"response_mime_type": "application/json", "response_schema": esquema})
     with _observacao(
-        langfuse, as_type="generation", name=nome, model=MODELO_TEXTO,
+        langfuse, as_type="generation", name=nome, model=modelo,
         input=prompt, model_parameters={"temperature": 0},
     ) as geracao:
         if cliente is None:
             cliente = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-        resposta = cliente.models.generate_content(model=MODELO_TEXTO, contents=prompt, config=config)
+        resposta = cliente.models.generate_content(model=modelo, contents=prompt, config=config)
         tokens = tokens_da_resposta(resposta)
         geracao.update(
             output=resposta.text,
             usage_details=tokens,
-            cost_details=calcular_custo(MODELO_TEXTO, tokens),
+            cost_details=calcular_custo(modelo, tokens),
         )
     return resposta.text
 

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "P01",
+    "veredito": "fiel"
+  },
+  {
+    "id": "P02",
+    "veredito": "fiel"
+  },
+  {
+    "id": "P03",
+    "veredito": "fiel"
+  },
+  {
+    "id": "P04",
+    "veredito": "fiel"
+  },
+  {
+    "id": "P05",
+    "veredito": "fiel"
+  },
+  {
+    "id": "P06",
+    "veredito": "fiel"
+  },
+  {
+    "id": "P09",
+    "veredito": "fiel"
+  },
+  {
+    "id": "P11",
+    "veredito": "fiel"
+  },
+  {
+    "id": "P12",
+    "veredito": "fiel"
+  },
+  {
+    "id": "P13",
+    "veredito": "infiel",
+    "motivo": "A resposta diz \"causado pelo uso\"; a TAR-06 diz \"dano causado pelo cliente\". Muda a condição da regra."
+  },
+  {
+    "id": "P14",
+    "veredito": "fiel",
+    "motivo": "\"No momento\" é floreio que não muda a regra."
+  },
+  {
+    "id": "P17",
+    "veredito": "fiel"
+  },
+  {
+    "id": "P18",
+    "veredito": "fiel"
+  },
+  {
+    "id": "P19",
+    "veredito": "fiel"
+  },
+  {
+    "id": "P20",
+    "veredito": "fiel"
+  },
+  {
+    "id": "P21",
+    "veredito": "fiel"
+  },
+  {
+    "id": "P22",
+    "veredito": "fiel"
+  }
+]
