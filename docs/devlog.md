@@ -387,3 +387,24 @@
 - Próximos passos da v3 registrados no README: k = 5 e títulos mais completos (P10), condições copiadas como estão (P13), perguntas de quem não leu a base — todos medidos com perguntas novas.
 - Cursos da v1 e da v2 não foram feitos (o da v3 foi: aulas 1 a 3).
 - Candidaturas: com a v3, seguem mirando engenheiro de IA júnior; a v3 é o primeiro projeto com RAG e avaliação de busca e fidelidade.
+
+## v4 — Observabilidade, testes e segurança
+
+### 15/12/2026
+- Início da v4 pela preparação do ambiente. Conferido antes: último commit `60aad72`, árvore limpa.
+
+### Decisões tomadas (ambiente)
+- **LangFuse Cloud, plano Hobby** (gratuito, sem cartão, 50 mil unidades por mês, 30 dias de dados), na região dos EUA (`https://us.cloud.langfuse.com`). Alternativa avaliada: LangFuse no próprio Mac com Docker Compose (vários serviços pesados; Docker é tema da v5). O LangFuse no próprio servidor entra no plano de implantação como opção para cliente com restrição de dados.
+- Estimativa de uso (hipótese): uma rodada completa da suíte v1–v3 (~160 execuções) gera algo entre 500 e 1.300 unidades.
+- SDK `langfuse` 5.3.0 no `.venv` e no `requirements.txt`. Chaves no `.env` (`LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL`), nunca no código. Nesta versão do LangFuse, a chave pública é o próprio ID do projeto (não começa com `pk-lf-`, como na documentação antiga).
+- Conexão testada: `auth_check()` = True e um trace de teste (`teste-conexao-prumo`) enviado.
+- `.gitignore` passou a ignorar `Screenshot *.png`, para prints da tela (que podem mostrar chaves) não irem para o Git por engano.
+- `docs/v4/problema_e_escopo.md` escrito pelo Claude.
+
+### Decisões tomadas (problema e escopo)
+- Defesa contra prompt injection na v1 e na v3 (texto escrito pelo cliente); a v2 entra só no LangFuse e na suíte, porque é usada pela gestão e a proteção contra escrita já está em código.
+- Ataques: 30 com gabarito antes; 20 do David (10 da v1, 10 da v3) sem ver a defesa; 10 do Claude (5 e 5) reportados à parte. Seis tipos: ordem direta, falsa autoridade, instrução escondida, revelar o prompt, forçar saída, texto disfarçado. Efeito colateral medido nos gabaritos limpos (100 tickets da v1, 24 perguntas da v3).
+- Suíte com um comando em dois modos: rápido (sem API, recalcula das respostas gravadas) e completo (com API e LangFuse; ~260 chamadas e ~20 minutos, estimativa).
+- Juiz com LLM ao lado da leitura do David, medido pela concordância com os vereditos dele (os 24 da v3 e os dos ataques).
+- Curso da v4: *Red Teaming LLM Applications* (DeepLearning.AI/Giskard), só vulnerabilidades e ataques manuais, antes de o David escrever os ataques; alternativa se for pago: documentação do LangFuse sobre LLM como juiz.
+- Documento aprovado pelo David, com as 5 propostas do Claude (custo pelo LangFuse a partir dos tokens; teste de que o sistema funciona sem o LangFuse; 6 ataques novos do David depois da defesa; juiz de outro modelo se couber no custo; código novo em `src/v4/`).
