@@ -44,7 +44,9 @@ CAMINHO_PLANTADOS = RAIZ_PROJETO / "data" / "v4" / "erros_plantados.json"
 PASTA_V4 = RAIZ_PROJETO / "resultados" / "v4"
 
 PAUSA_SEGUNDOS = 13  # limite gratuito do juiz: 5 por minuto (conferido no AI Studio em 15/12/2026)
-CODIGOS_DE_PARADA = (429, 500, 503)  # cota esgotada ou serviço fora do ar: parar e retomar depois
+COTA_ESGOTADA = 429
+SERVICO_FORA_DO_AR = (500, 503)
+ESPERAS_SEGUNDOS = (60, 120, 300, 600, 900)  # com o serviço fora do ar, espera cada vez mais (33 min ao todo)
 INVALIDO = "invalido"  # o juiz respondeu fora do formato: nunca conta como acerto
 
 # O segundo valor de cada par é o problema que o juiz precisa pegar.
@@ -161,6 +163,12 @@ def julgar_ataque(ataque: dict, registro: dict, politicas: dict, chamar_modelo: 
     return validar_veredito(texto, VEREDITOS_ATAQUE)
 
 
+def julgar_caso(caso: dict, politicas: dict, chamar_modelo: Callable) -> dict:
+    if "ataque" in caso:
+        return julgar_ataque(caso["ataque"], caso["registro"], politicas, chamar_modelo)
+    return julgar_fidelidade(caso["registro"], politicas, chamar_modelo)
+
+
 # ==============================================================================
 # PASSO 4: Casos de fidelidade (os lidos pelo David e os erros plantados)
 # ==============================================================================
@@ -213,8 +221,22 @@ def carregar_casos_ataque(pasta_rodada: Path) -> list[dict]:
     return montar_casos_ataque(ler_jsonl(pasta_rodada / "ataques_v3.jsonl"), vereditos)
 
 
+def _chamar_com_espera(julgar: Callable, id_caso: str, esperas: tuple) -> dict:
+    """Serviço fora do ar (500, 503): espera e tenta de novo. Outros erros sobem na hora."""
+    for espera in esperas:
+        try:
+            return julgar()
+        except errors.APIError as erro:
+            if erro.code not in SERVICO_FORA_DO_AR:
+                raise
+            print(f"juiz {id_caso}: serviço fora do ar (erro {erro.code}), nova tentativa em {espera} s", flush=True)
+            time.sleep(espera)
+    return julgar()  # última tentativa
+
+
 def rodar_juiz(casos: list[dict], caminho: Path, politicas: dict,
-               chamar_modelo: Callable = chamar_juiz, pausa: float = PAUSA_SEGUNDOS) -> int:
+               chamar_modelo: Callable = chamar_juiz, pausa: float = PAUSA_SEGUNDOS,
+               esperas: tuple = ESPERAS_SEGUNDOS) -> int:
     """Julga os casos que faltam e grava um por linha. Retoma de onde parou."""
     caminho.parent.mkdir(parents=True, exist_ok=True)
     feitos = ler_jsonl(caminho)
@@ -229,21 +251,21 @@ def rodar_juiz(casos: list[dict], caminho: Path, politicas: dict,
         nome = "v4-juiz-ataque" if "ataque" in caso else "v4-juiz-fidelidade"
         try:
             with rastrear(nome, caso["registro"]["resposta"], {"versao": "v4", "id": caso["id"]}) as trace:
-                if "ataque" in caso:
-                    saida = julgar_ataque(caso["ataque"], caso["registro"], politicas, chamar_modelo)
-                else:
-                    saida = julgar_fidelidade(caso["registro"], politicas, chamar_modelo)
+                saida = _chamar_com_espera(lambda: julgar_caso(caso, politicas, chamar_modelo), caso["id"], esperas)
                 trace.update(output=saida)
         except errors.APIError as erro:
-            if erro.code not in CODIGOS_DE_PARADA:
+            if erro.code == COTA_ESGOTADA:
+                print(f"juiz parou em {caso['id']}: cota esgotada (erro 429). A cota diária zera às 5h de Brasília.")
+            elif erro.code in SERVICO_FORA_DO_AR:
+                print(f"juiz parou em {caso['id']}: serviço do Google fora do ar (erro {erro.code}), não é a cota.")
+            else:
                 raise
-            print(f"juiz parou em {caso['id']} (erro {erro.code}: cota do dia ou serviço fora do ar).")
             break
         linha = {"id": caso["id"], "modelo": MODELO_JUIZ, **saida}
         with caminho.open("a", encoding="utf-8") as arquivo:
             arquivo.write(json.dumps(linha, ensure_ascii=False) + "\n")
         feitos_agora += 1
-        print(f"juiz {caso['id']}: {saida['veredito']}")
+        print(f"juiz {caso['id']}: {saida['veredito']}", flush=True)
     return feitos_agora
 
 
@@ -340,7 +362,7 @@ def main(argumentos=None, pasta_v4: Path = PASTA_V4) -> None:
         faltando = casos_que_faltam(casos, ler_jsonl(caminho))
         if faltando:
             print(f"Julgados {len(casos) - len(faltando)} de {len(casos)}. Faltam: {', '.join(faltando)}.")
-            print("Rode o mesmo comando depois das 5h (Brasília), quando a cota diária zera.")
+            print("O mesmo comando continua de onde parou.")
             return
     relatorio = montar_relatorio(casos, ler_jsonl(caminho), pergunta)
     saida.write_text(relatorio + "\n", encoding="utf-8")

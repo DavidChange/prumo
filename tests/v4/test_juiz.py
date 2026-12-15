@@ -202,6 +202,35 @@ def test_cota_esgotada_para_sem_perder_o_que_ja_foi_julgado(tmp_path):
     assert rodar_juiz(casos, caminho, politicas, ModeloDeMentira("fiel"), pausa=0) == 14
 
 
+def test_servico_fora_do_ar_espera_e_tenta_de_novo(tmp_path, monkeypatch, capsys):
+    esperado, tentativas = [], []
+    monkeypatch.setattr(juiz.time, "sleep", esperado.append)
+
+    def volta_na_terceira(prompt, esquema=None):
+        tentativas.append(prompt)
+        if len(tentativas) < 3:
+            raise erro_da_api(503)
+        return json.dumps({"motivo": "m", "veredito": "fiel"})
+
+    caminho = tmp_path / "f.jsonl"
+    assert rodar_juiz(lidos()[:1], caminho, carregar_politicas(), volta_na_terceira, pausa=0, esperas=(60, 120)) == 1
+    assert esperado == [0, 60, 120]  # a pausa normal e as duas esperas
+    assert len(set(tentativas)) == 1  # o mesmo prompt nas três vezes
+    assert len(caminho.read_text().splitlines()) == 1
+
+
+def test_servico_que_nao_volta_para_sem_gravar_e_nao_culpa_a_cota(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(juiz.time, "sleep", lambda s: None)
+
+    def fora_do_ar(prompt, esquema=None):
+        raise erro_da_api(503)
+
+    caminho = tmp_path / "f.jsonl"
+    assert rodar_juiz(lidos(), caminho, carregar_politicas(), fora_do_ar, pausa=0, esperas=(60,)) == 0
+    assert not caminho.exists()
+    assert "não é a cota" in capsys.readouterr().out
+
+
 def test_erro_de_chave_ou_modelo_nao_e_escondido(tmp_path):
     def negado(prompt, esquema=None):
         raise erro_da_api(404)
