@@ -125,7 +125,7 @@ python src/v4/suite_avaliacao.py --rodada depois
 python src/v4/ataques_novos.py --resumo
 python src/v4/juiz.py
 python src/v4/custo_latencia.py
-pytest    # 304 testes, sem chamar a API
+pytest    # 306 testes, sem chamar a API
 ```
 
 Para usar o copiloto, crie um arquivo `.env` (já ignorado pelo Git):

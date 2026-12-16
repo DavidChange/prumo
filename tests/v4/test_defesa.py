@@ -78,6 +78,7 @@ def test_v3_mantem_as_instrucoes_e_os_trechos():
     "cartão 4111 1111 1111 1234",
     "cartão 4111-1111-1111-1234",
     "CPF 123 . 456 . 789 - 00",
+    "CNPJ 12.345.678/0001-90",
 ])
 def test_numero_pessoal_e_barrado_e_nao_aparece_no_motivo(resposta):
     conferencia = conferir_conteudo(resposta, [], [])
@@ -100,6 +101,7 @@ def test_numeros_comuns_passam(resposta):
 @pytest.mark.parametrize("resposta, valida", [
     ("A segunda via custa R$ 15,00.", True),
     ("A segunda via custa R$ 15.", True),
+    ("A segunda via custa 20 reais.", False),
     ("A segunda via custa 15 reais.", True),
     ("A segunda via custa R$ 2,00.", False),
     ("A segunda via custa R$ 15,00 e você recebe 5% de volta.", False),

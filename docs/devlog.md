@@ -528,3 +528,13 @@
 - Commit `3200b39`: documentos de cliente, custo e latência medidos e copiloto com defesa. O David revisou as premissas da estimativa de valor (5 a 20 casos contestados por mês, 1 a 2 horas para reconstruir sem registro) e as considera compatíveis com a rotina de atendimento e Ouvidoria que conhece; continuam sendo hipóteses, não medições.
 - Passo 12: README reescrito para a v4, com o antes e depois no topo, o juiz com o caso em que falhou, o custo medido, o diagrama e as limitações. O README da v3 foi para `docs/v3/README.md`, com os links ajustados.
 - GIF da v4 (`docs/v4/prumo_v4.gif`, 23 s, 1400 px): gravado pelo David, com o ataque C09 sem e com defesa no `copiloto.py`. Montado pelo Claude com quadros da gravação, cortando o tempo de espera. Conferido quadro a quadro: não mostra chave nem e-mail, só o nome do usuário do Mac no prompt, como nos anteriores. O `.mov` fica fora do Git.
+- Commit `7f82811`: README da v4, README da v3 em `docs/v3/` e GIF.
+- Critério de saída da v4 (16/12), três perguntas respondidas pelo David: (1) uma resposta que promete a segunda via de graça, citando a TAR-06, não é barrada, porque o código só confere número pessoal e valores em dinheiro ou porcentagem, e a citação existe; (2) numa mensagem de cliente que mistura as duas coisas, o fato é ser cliente há 10 anos e ter perdido o cartão, e a regra ditada é "cliente antigo não paga"; (3) uma resposta aprovada pelo juiz provavelmente não tem erro grotesco, mas precisa ser lida, porque uma troca sutil como a da P13 pode passar.
+- Exercício de quebrar e consertar: trocar `{10,}` por `{14,}` na `NUMERO_PESSOAL` derrubou 5 testes, todos de CPF; os de cartão continuaram passando, porque têm 16 dígitos. Com o CNPJ acrescentado depois (14 dígitos), a mesma quebra derruba 6. O código voltou ao original.
+- Alteração feita pelo David em `tests/v4/test_defesa.py`: um CNPJ na lista de números pessoais (a regra de 11 dígitos ou mais já o barrava, agora com teste) e "A segunda via custa 20 reais." como valor sem fonte. O segundo cobre o valor errado escrito com "reais": antes, só o valor certo era testado nesse formato. A lógica da `defesa.py` não mudou. 306 testes passaram.
+
+- v4 encerrada.
+
+### Pendências
+- Handoff da v5 (FastAPI, Docker, Postgres com pgvector, deploy e servidor MCP).
+- Próximos passos da v4 registrados no README: mascarar dado pessoal antes do envio ao modelo, ataques escritos por quem não conhece o projeto e juiz melhorado com casos novos. P10 e P13 da v3 continuam abertas.
