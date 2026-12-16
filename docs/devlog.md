@@ -515,3 +515,13 @@
 ### Decisões tomadas (resultado do juiz)
 - **O juiz serve para triagem de ataques e de erros claros, não substitui a leitura humana em distorção sutil.** Os erros plantados eram trocas explícitas (número, negação, data de referência); a P13 troca uma palavra e mantém o sentido geral. Com um único caso real, não dá para dizer com que frequência ele deixa passar erros assim.
 - O prompt do juiz não foi ajustado por causa da P13, como combinado. Próximo passo possível: pedir que ele copie lado a lado a condição da política e a da resposta, e medir com casos novos.
+- Commit `24cc647`: juiz medido contra os vereditos do David.
+- **Custo e latência medidos** (`src/v4/custo_latencia.py`, `resultados/v4/custo_latencia.md`), a partir das chamadas do LangFuse, guardadas sem os textos em `resultados/v4/chamadas_langfuse.jsonl` porque o plano gratuito apaga em 30 dias. Por mil execuções: v1 de US$ 0,16 para US$ 0,18 com a defesa; v2 US$ 0,40; v3 de US$ 0,22 para US$ 0,26; juiz cerca de US$ 3,30. Na v3, a hipótese do documento de valor era US$ 0,30.
+- **O LangFuse mostrava o dobro do custo do juiz.** A biblioteca da Anthropic registra as chamadas por conta própria, além do nosso registro: 76 em vez de 38, US$ 0,26 em vez de US$ 0,13. Apareceu quando o David trouxe o saldo do Console para comparar. Corrigido com `open_telemetry=False`, com teste. Sem as cópias, a soma (US$ 0,1302) bate com a cobrança (US$ 0,13).
+- A latência do trace inteiro não serve como medida, porque inclui a pausa de 4,5 s das rodadas; o script soma só as chamadas. A diferença de tempo entre "antes" e "depois" não é atribuída à defesa: na v3 subiu, na v1 caiu, e os horários e a carga do servidor eram diferentes.
+- `src/v4/copiloto.py`: o copiloto da v3 com a defesa, para usar no terminal, com um trace por uso. Antes, a defesa só existia dentro da suíte. Na resposta inválida, o texto não aparece na tela. 304 testes passaram no container do Claude.
+- Passo 11: `docs/v4/estimativa_de_valor.md`, `docs/v4/plano_de_implantacao.md` e `docs/v4/material_de_treinamento.md`.
+
+### Decisões tomadas (documentos de cliente)
+- O valor da v4 é estimado em horas de supervisão e da equipe técnica (reconstruir sugestões contestadas e medir mudanças). No cenário baixo, **não se paga só com horas** (R$ 5.040 de ganho contra cerca de R$ 5.840 de custo): o argumento é o risco evitado, mostrado com casos e sem valor em reais. Todas as premissas são hipóteses do Claude.
+- Plano de implantação: mascarar dado pessoal antes de enviar ao modelo é a condição mais importante para dados reais, com o N04 como prova; o juiz roda em amostra, e a supervisão lê também parte do que ele aprova.

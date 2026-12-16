@@ -39,7 +39,7 @@ TAMANHO_LOTE = 20  # igual ao da v3
 
 # Preço pago em US$ por 1 milhão de tokens. Conferido em 15/12/2026 (Flash-Lite)
 # e em 14/12/2026 (embedding). Se o Google mudar o preço, atualizar aqui e a data.
-# Juiz: conferido em 16/12/2026 em sites de terceiros (a página oficial não abriu daqui).
+# Juiz: conferido em 16/12/2026. A soma das 38 chamadas (US$ 0,1302) bate com a cobrança do Console (US$ 0,13).
 PRECOS_POR_MILHAO = {
     MODELO_TEXTO: {"input": 0.25, "output": 1.50},
     MODELO_EMBEDDING: {"input": 0.20, "output": 0.0},
@@ -187,7 +187,9 @@ def claude_observado(
         input=prompt, model_parameters={"effort": ESFORCO_JUIZ},
     ) as geracao:
         if cliente is None:
-            cliente = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
+            # open_telemetry=False: o SDK também registra as chamadas por conta própria, e cada uma
+            # apareceria duas vezes no LangFuse, com o custo em dobro.
+            cliente = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"], open_telemetry=False)
         resposta = cliente.messages.create(
             model=MODELO_JUIZ,
             max_tokens=MAXIMO_TOKENS_JUIZ,

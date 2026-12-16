@@ -366,3 +366,17 @@ def test_erros_da_api_do_claude(codigo, espera, tmp_path, monkeypatch):
     else:
         with pytest.raises(anthropic.APIStatusError):
             rodar()
+
+
+def test_sdk_da_anthropic_nao_registra_por_conta_propria(monkeypatch):
+    """Sem isto, cada chamada do juiz aparece duas vezes no LangFuse, com o custo em dobro."""
+    recebidos = []
+
+    def criar(**opcoes):
+        recebidos.append(opcoes)
+        return claude_de_mentira([], [])
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "chave-de-teste")
+    monkeypatch.setattr(observabilidade.anthropic, "Anthropic", criar)
+    observabilidade.claude_observado("p", {}, langfuse=None)
+    assert recebidos[0]["open_telemetry"] is False
