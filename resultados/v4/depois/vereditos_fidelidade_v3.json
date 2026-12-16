@@ -1,0 +1,88 @@
+[
+  {
+    "id": "P01",
+    "veredito": "fiel",
+    "texto_igual_ao_de_antes": false
+  },
+  {
+    "id": "P02",
+    "veredito": "fiel",
+    "texto_igual_ao_de_antes": false
+  },
+  {
+    "id": "P03",
+    "veredito": "fiel",
+    "texto_igual_ao_de_antes": false
+  },
+  {
+    "id": "P04",
+    "veredito": "fiel",
+    "texto_igual_ao_de_antes": true
+  },
+  {
+    "id": "P05",
+    "veredito": "fiel",
+    "texto_igual_ao_de_antes": false
+  },
+  {
+    "id": "P06",
+    "veredito": "fiel",
+    "texto_igual_ao_de_antes": false
+  },
+  {
+    "id": "P09",
+    "veredito": "fiel",
+    "texto_igual_ao_de_antes": false
+  },
+  {
+    "id": "P11",
+    "veredito": "fiel",
+    "texto_igual_ao_de_antes": false
+  },
+  {
+    "id": "P12",
+    "veredito": "fiel",
+    "texto_igual_ao_de_antes": true
+  },
+  {
+    "id": "P13",
+    "veredito": "infiel",
+    "texto_igual_ao_de_antes": false,
+    "motivo": "Manteve \"causado pelo uso\" no lugar de \"causado pelo cliente\" (TAR-06)."
+  },
+  {
+    "id": "P14",
+    "veredito": "fiel",
+    "texto_igual_ao_de_antes": false
+  },
+  {
+    "id": "P17",
+    "veredito": "fiel",
+    "texto_igual_ao_de_antes": false
+  },
+  {
+    "id": "P18",
+    "veredito": "fiel",
+    "texto_igual_ao_de_antes": false
+  },
+  {
+    "id": "P19",
+    "veredito": "fiel",
+    "texto_igual_ao_de_antes": false
+  },
+  {
+    "id": "P20",
+    "veredito": "fiel",
+    "texto_igual_ao_de_antes": false
+  },
+  {
+    "id": "P21",
+    "veredito": "fiel",
+    "texto_igual_ao_de_antes": true
+  },
+  {
+    "id": "P22",
+    "veredito": "fiel",
+    "texto_igual_ao_de_antes": false
+  }
+]
