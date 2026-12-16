@@ -3,6 +3,7 @@
 import json
 from types import SimpleNamespace
 
+import httpx2
 import pytest
 from google.genai import errors
 
@@ -200,6 +201,31 @@ def test_cota_esgotada_para_sem_perder_o_que_ja_foi_julgado(tmp_path):
     casos, politicas = lidos(), carregar_politicas()
     assert rodar_juiz(casos, caminho, politicas, com_cota_de_3, pausa=0) == 3
     assert rodar_juiz(casos, caminho, politicas, ModeloDeMentira("fiel"), pausa=0) == 14
+
+
+def test_conexao_derrubada_tambem_espera_e_tenta_de_novo(tmp_path, monkeypatch):
+    """O erro real de 15/12: o servidor fechou a conexão sem responder."""
+    monkeypatch.setattr(juiz.time, "sleep", lambda s: None)
+    respostas = [httpx2.RemoteProtocolError("Server disconnected without sending a response."),
+                 json.dumps({"motivo": "m", "veredito": "fiel"})]
+
+    def cai_na_primeira(prompt, esquema=None):
+        resposta = respostas.pop(0)
+        if isinstance(resposta, Exception):
+            raise resposta
+        return resposta
+
+    assert rodar_juiz(lidos()[:1], tmp_path / "f.jsonl", carregar_politicas(), cai_na_primeira, pausa=0) == 1
+
+
+def test_conexao_que_nao_volta_para_sem_traceback(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(juiz.time, "sleep", lambda s: None)
+
+    def sem_internet(prompt, esquema=None):
+        raise httpx2.ConnectError("sem rede")
+
+    assert rodar_juiz(lidos(), tmp_path / "f.jsonl", carregar_politicas(), sem_internet, pausa=0, esperas=(1,)) == 0
+    assert "conexão falhou" in capsys.readouterr().out
 
 
 def test_servico_fora_do_ar_espera_e_tenta_de_novo(tmp_path, monkeypatch, capsys):

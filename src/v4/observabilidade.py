@@ -13,13 +13,16 @@ Sem as chaves do LangFuse no ambiente, nada é registrado e tudo funciona igual.
 """
 
 import os
+import time
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Optional
+from typing import Callable, Optional
 
+import httpx
+import httpx2
 from dotenv import load_dotenv
 from google import genai
-from google.genai import types
+from google.genai import errors, types
 from langfuse import Langfuse
 
 # ==============================================================================
@@ -194,3 +197,28 @@ def embeddings_observados(textos: list[str], *, cliente=None, langfuse="padrao")
             )
         vetores.extend(list(e.values) for e in resposta.embeddings)
     return vetores
+
+
+# ==============================================================================
+# PASSO 7: Esperar quando o serviço do Google está fora do ar (o SDK não faz isso por padrão)
+# ==============================================================================
+SERVICO_FORA_DO_AR = (500, 503)
+# Conexão derrubada, recusada ou sem resposta. O SDK pode usar qualquer uma das duas bibliotecas.
+FALHA_DE_CONEXAO = (httpx.TransportError, httpx2.TransportError)
+ESPERAS_SEGUNDOS = (60, 120, 300, 600, 900)  # espera cada vez mais (33 min ao todo)
+
+
+def chamar_com_espera(funcao: Callable, rotulo: str, esperas: tuple = ESPERAS_SEGUNDOS):
+    """Serviço fora do ar ou conexão derrubada: espera e tenta de novo. Outros erros sobem na hora."""
+    for espera in esperas:
+        try:
+            return funcao()
+        except errors.APIError as erro:
+            if erro.code not in SERVICO_FORA_DO_AR:
+                raise
+            problema = f"serviço fora do ar (erro {erro.code})"
+        except FALHA_DE_CONEXAO as erro:
+            problema = f"conexão falhou ({type(erro).__name__})"
+        print(f"{rotulo}: {problema}, nova tentativa em {espera} s", flush=True)
+        time.sleep(espera)
+    return funcao()  # última tentativa

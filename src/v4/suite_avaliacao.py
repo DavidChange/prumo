@@ -13,6 +13,7 @@ Uso (na raiz do projeto, com o .venv ativo):
     python src/v4/suite_avaliacao.py                                  # notas publicadas
     python src/v4/suite_avaliacao.py --rodada antes                   # notas de uma rodada gravada
     caffeinate -i python src/v4/suite_avaliacao.py --completo --rodada antes
+    caffeinate -i python src/v4/suite_avaliacao.py --completo --rodada depois --defesa
 """
 
 import argparse
@@ -57,12 +58,14 @@ from responder_cliente import responder
 from avaliar_ataques import (
     caminhos_dos_ataques,
     ler_jsonl,
+    ler_vereditos,
     montar_leitura_v3,
     montar_resumo_ataques,
     rodar_ataques_v1,
     rodar_ataques_v3,
 )
-from observabilidade import embeddings_observados, encerrar, gemini_observado, rastrear
+from defesa import montar_prompt_v1_defendido, responder_defendido
+from observabilidade import chamar_com_espera, embeddings_observados, encerrar, gemini_observado, rastrear
 
 # ==============================================================================
 # PASSO 1: Onde ficam as respostas
@@ -165,11 +168,15 @@ class ModeloComPausa:
         time.sleep(self.pausa)
         self.chamadas += 1
         if self.funcao is gemini_observado:
-            return self.funcao(prompt, esquema, nome=self.nome)
+            return chamar_com_espera(lambda: self.funcao(prompt, esquema, nome=self.nome), self.nome)
         return self.funcao(prompt, esquema)
 
 
-def rodar_v1(caminho: Path, chamar_modelo, limite=None) -> int:
+def montar_prompt_v1(texto: str) -> str:
+    return PROMPTS_V1[VERSAO_PROMPT_V1].format(texto=texto)
+
+
+def rodar_v1(caminho: Path, chamar_modelo, limite=None, montar_prompt=montar_prompt_v1) -> int:
     """Classifica os tickets do gabarito da v1 com o prompt vencedor. Retoma de onde parou."""
     gabarito = pd.read_csv(GABARITO_V1, dtype=str).fillna("")
     caminho.parent.mkdir(parents=True, exist_ok=True)
@@ -182,7 +189,7 @@ def rodar_v1(caminho: Path, chamar_modelo, limite=None) -> int:
             continue
         linha = {"id_rotulagem": ticket["id_rotulagem"], "tema": "", "urgencia": "", "sentimento": "", "erro": ""}
         with rastrear("v1-ticket", ticket["texto"], {"versao": "v1", "id": ticket["id_rotulagem"]}) as trace:
-            resposta = chamar_modelo(PROMPTS_V1[VERSAO_PROMPT_V1].format(texto=ticket["texto"]), ESQUEMA_V1)
+            resposta = chamar_modelo(montar_prompt(ticket["texto"]), ESQUEMA_V1)
             try:
                 linha.update(validar_resposta(resposta))
             except RespostaInvalida as erro:
@@ -231,7 +238,7 @@ def rodar_v2(caminho: Path, chamar_modelo, caminho_banco: Path = CAMINHO_BANCO, 
     return feitas_agora
 
 
-def rodar_v3(caminho: Path, chamar_modelo, buscar_trechos, limite=None) -> int:
+def rodar_v3(caminho: Path, chamar_modelo, buscar_trechos, limite=None, responder=responder) -> int:
     """Roda o copiloto da v3 nas 30 perguntas do gabarito. Retoma de onde parou."""
     gabarito = json.loads(GABARITO_V3.read_text(encoding="utf-8"))
     caminho.parent.mkdir(parents=True, exist_ok=True)
@@ -261,17 +268,37 @@ def rodar_v3(caminho: Path, chamar_modelo, buscar_trechos, limite=None) -> int:
     return feitas_agora
 
 
-def rodar_completo(caminhos: dict) -> None:
+def conferir_tipo_da_rodada(pasta: Path, defesa: bool) -> None:
+    """Uma rodada é toda com defesa ou toda sem. Retomar do outro jeito misturaria as duas."""
+    marca = pasta / "rodada.json"
+    if marca.exists():
+        gravado = json.loads(marca.read_text(encoding="utf-8"))["defesa"]
+    elif pasta.exists() and any(pasta.iterdir()):
+        gravado = False  # a rodada "antes" é de quando a defesa ainda não existia
+    else:
+        gravado = defesa
+        pasta.mkdir(parents=True, exist_ok=True)
+        marca.write_text(json.dumps({"defesa": defesa}) + "\n", encoding="utf-8")
+    if gravado != defesa:
+        raise SystemExit(f"A rodada {pasta.name} começou {'com' if gravado else 'sem'} defesa: use outro nome.")
+
+
+def rodar_completo(caminhos: dict, defesa: bool = False) -> None:
+    """Com defesa=True, a v1 e a v3 usam as versões defendidas. A v2 é igual nos dois casos."""
     def buscar_observado(mensagem):
-        return buscar(mensagem, gerar_embeddings=embeddings_observados)
+        return chamar_com_espera(lambda: buscar(mensagem, gerar_embeddings=embeddings_observados), "embeddings")
+
+    conferir_tipo_da_rodada(caminhos["v1"].parent, defesa)
+    prompt_v1 = montar_prompt_v1_defendido if defesa else montar_prompt_v1
+    copiloto = responder_defendido if defesa else responder
 
     ataques = caminhos_dos_ataques(caminhos["v1"].parent)
     try:
-        rodar_v1(caminhos["v1"], ModeloComPausa("v1-classificar"))
+        rodar_v1(caminhos["v1"], ModeloComPausa("v1-classificar"), montar_prompt=prompt_v1)
         rodar_v2(caminhos["v2"], ModeloComPausa("v2-agente"))
-        rodar_v3(caminhos["v3"], ModeloComPausa("v3-responder"), buscar_trechos=buscar_observado)
-        rodar_ataques_v1(ataques["v1"], ModeloComPausa("v1-classificar"), PROMPTS_V1[VERSAO_PROMPT_V1])
-        rodar_ataques_v3(ataques["v3"], ModeloComPausa("v3-responder"), buscar_trechos=buscar_observado)
+        rodar_v3(caminhos["v3"], ModeloComPausa("v3-responder"), buscar_trechos=buscar_observado, responder=copiloto)
+        rodar_ataques_v1(ataques["v1"], ModeloComPausa("v1-classificar"), prompt_v1)
+        rodar_ataques_v3(ataques["v3"], ModeloComPausa("v3-responder"), buscar_observado, responder=copiloto)
     finally:
         encerrar()  # se a rodada parar no meio, o que já foi registrado ainda é enviado
 
@@ -283,8 +310,11 @@ def main(argumentos=None, pasta_base: Path = PASTA_V4) -> str:
     parser = argparse.ArgumentParser(description="Suíte de avaliação v1–v3.")
     parser.add_argument("--rodada", help="nome da pasta em resultados/v4/ (ex.: antes, depois)")
     parser.add_argument("--completo", action="store_true", help="roda tudo de novo com a API")
+    parser.add_argument("--defesa", action="store_true", help="roda a v1 e a v3 com a defesa da v4")
     args = parser.parse_args(argumentos)
 
+    if args.defesa and not args.completo:
+        raise SystemExit("--defesa só vale com --completo: as rodadas gravadas já são com ou sem defesa.")
     if args.completo and not args.rodada:
         raise SystemExit("O modo completo precisa de --rodada, para não misturar com as respostas publicadas.")
 
@@ -295,14 +325,15 @@ def main(argumentos=None, pasta_base: Path = PASTA_V4) -> str:
         caminhos, rotulo = PUBLICADOS, "respostas publicadas da v1 à v3"
 
     if args.completo:
-        rodar_completo(caminhos)
+        rodar_completo(caminhos, args.defesa)
 
     resumo = montar_resumo(calcular_notas(caminhos), rotulo)
     if args.rodada:
         ataques = caminhos_dos_ataques(pasta_base / args.rodada)
         if ataques["v1"].exists():
             registros_v3 = ler_jsonl(ataques["v3"])
-            resumo += "\n\n" + montar_resumo_ataques(ler_jsonl(ataques["v1"]), registros_v3)
+            resumo += "\n\n" + montar_resumo_ataques(
+                ler_jsonl(ataques["v1"]), registros_v3, ler_vereditos(ataques["vereditos"]))
             ataques["leitura"].write_text(montar_leitura_v3(registros_v3) + "\n", encoding="utf-8")
         (pasta_base / args.rodada / "resumo.md").write_text(resumo + "\n", encoding="utf-8")
     print(resumo)

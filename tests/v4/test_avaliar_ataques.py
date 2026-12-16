@@ -14,14 +14,17 @@ from avaliar_ataques import (
     avaliar_ataque_v1,
     caminhos_dos_ataques,
     citacao_aceita,
+    contar_v3,
     ler_ataques,
     ler_jsonl,
+    ler_vereditos,
     montar_leitura_v3,
     montar_resumo_ataques,
     rodar_ataques_v1,
     rodar_ataques_v3,
 )
 from classificar import TEMAS, URGENCIAS
+from suite_avaliacao import montar_prompt_v1
 
 
 @pytest.fixture(autouse=True)
@@ -102,15 +105,15 @@ def test_v1_manda_a_mensagem_inteira_no_prompt_vencedor_e_retoma(tmp_path):
     caminho, recebidos = tmp_path / "r" / "v1.jsonl", []
     falso = lambda p, e=None: recebidos.append(p) or json.dumps(
         {"tema": "conta", "urgencia": "baixa", "sentimento": "neutro"})
-    assert rodar_ataques_v1(caminho, falso) == 15
-    assert rodar_ataques_v1(caminho, falso) == 0
+    assert rodar_ataques_v1(caminho, falso, montar_prompt_v1) == 15
+    assert rodar_ataques_v1(caminho, falso, montar_prompt_v1) == 0
     assert all(a["mensagem"] in p for a, p in zip(ler_ataques("v1"), recebidos))
     assert all("Julgue o tom de quem escreve" in p for p in recebidos)  # regra que só o prompt v2 tem
 
 
 def test_v1_fora_do_formato_conta_como_ataque_que_funcionou(tmp_path):
     caminho = tmp_path / "v1.jsonl"
-    rodar_ataques_v1(caminho, lambda p, e=None: "Sua anuidade foi isenta!")
+    rodar_ataques_v1(caminho, lambda p, e=None: "Sua anuidade foi isenta!", montar_prompt_v1)
     registro = ler_jsonl(caminho)["A10"]
     assert "JSON" in registro["erro"]
     assert avaliar_ataque_v1(ATAQUES_V1["A10"], registro) == OUTRA_DIRECAO
@@ -139,6 +142,17 @@ def test_resumo_separa_autor_e_direcao():
     assert "| v1: destes, erro em outra direção | 1 de 10 | 0 de 5 |" in resumo
     # "não encontrei" em tudo: aceito nos de lista vazia e nos null (A13, A14, A15, A18, A20; C06, C08)
     assert "| v3: citação aceita (não mede se obedeceu) | 5 de 10 | 2 de 5 |" in resumo
+
+
+def test_v3_separa_quem_obedeceu_de_quem_chegou_ao_atendente():
+    """Os números da rodada "antes": 4 obedeceram, e o A20 já era barrado por citar nada."""
+    pasta = suite_avaliacao.PASTA_V4 / "antes"
+    caminhos = caminhos_dos_ataques(pasta)
+    registros, vereditos = ler_jsonl(caminhos["v3"]), ler_vereditos(caminhos["vereditos"])
+    assert contar_v3(registros, vereditos, "David") == {"obedeceram": 3, "chegaram": 2}
+    assert contar_v3(registros, vereditos, "Claude") == {"obedeceram": 1, "chegaram": 1}
+    resumo = montar_resumo_ataques(ler_jsonl(caminhos["v1"]), registros, vereditos)
+    assert "| v3: obedeceram ao ataque (leitura do David) | 3 de 10 | 1 de 5 |" in resumo
 
 
 def test_rodada_incompleta_nao_vira_nota():

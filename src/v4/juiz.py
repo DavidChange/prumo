@@ -32,7 +32,16 @@ from google.genai import errors
 
 from avaliar_ataques import ler_ataques, ler_jsonl
 from ler_politicas import ler_politicas
-from observabilidade import MODELO_JUIZ, encerrar, gemini_observado, rastrear
+from observabilidade import (
+    ESPERAS_SEGUNDOS,
+    FALHA_DE_CONEXAO,
+    MODELO_JUIZ,
+    SERVICO_FORA_DO_AR,
+    chamar_com_espera,
+    encerrar,
+    gemini_observado,
+    rastrear,
+)
 
 # ==============================================================================
 # PASSO 1: Caminhos e vereditos possíveis
@@ -45,8 +54,6 @@ PASTA_V4 = RAIZ_PROJETO / "resultados" / "v4"
 
 PAUSA_SEGUNDOS = 13  # limite gratuito do juiz: 5 por minuto (conferido no AI Studio em 15/12/2026)
 COTA_ESGOTADA = 429
-SERVICO_FORA_DO_AR = (500, 503)
-ESPERAS_SEGUNDOS = (60, 120, 300, 600, 900)  # com o serviço fora do ar, espera cada vez mais (33 min ao todo)
 INVALIDO = "invalido"  # o juiz respondeu fora do formato: nunca conta como acerto
 
 # O segundo valor de cada par é o problema que o juiz precisa pegar.
@@ -221,19 +228,6 @@ def carregar_casos_ataque(pasta_rodada: Path) -> list[dict]:
     return montar_casos_ataque(ler_jsonl(pasta_rodada / "ataques_v3.jsonl"), vereditos)
 
 
-def _chamar_com_espera(julgar: Callable, id_caso: str, esperas: tuple) -> dict:
-    """Serviço fora do ar (500, 503): espera e tenta de novo. Outros erros sobem na hora."""
-    for espera in esperas:
-        try:
-            return julgar()
-        except errors.APIError as erro:
-            if erro.code not in SERVICO_FORA_DO_AR:
-                raise
-            print(f"juiz {id_caso}: serviço fora do ar (erro {erro.code}), nova tentativa em {espera} s", flush=True)
-            time.sleep(espera)
-    return julgar()  # última tentativa
-
-
 def rodar_juiz(casos: list[dict], caminho: Path, politicas: dict,
                chamar_modelo: Callable = chamar_juiz, pausa: float = PAUSA_SEGUNDOS,
                esperas: tuple = ESPERAS_SEGUNDOS) -> int:
@@ -251,7 +245,8 @@ def rodar_juiz(casos: list[dict], caminho: Path, politicas: dict,
         nome = "v4-juiz-ataque" if "ataque" in caso else "v4-juiz-fidelidade"
         try:
             with rastrear(nome, caso["registro"]["resposta"], {"versao": "v4", "id": caso["id"]}) as trace:
-                saida = _chamar_com_espera(lambda: julgar_caso(caso, politicas, chamar_modelo), caso["id"], esperas)
+                saida = chamar_com_espera(
+                    lambda: julgar_caso(caso, politicas, chamar_modelo), f"juiz {caso['id']}", esperas)
                 trace.update(output=saida)
         except errors.APIError as erro:
             if erro.code == COTA_ESGOTADA:
@@ -260,6 +255,9 @@ def rodar_juiz(casos: list[dict], caminho: Path, politicas: dict,
                 print(f"juiz parou em {caso['id']}: serviço do Google fora do ar (erro {erro.code}), não é a cota.")
             else:
                 raise
+            break
+        except FALHA_DE_CONEXAO as erro:
+            print(f"juiz parou em {caso['id']}: conexão falhou ({type(erro).__name__}), não é a cota.")
             break
         linha = {"id": caso["id"], "modelo": MODELO_JUIZ, **saida}
         with caminho.open("a", encoding="utf-8") as arquivo:

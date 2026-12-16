@@ -26,6 +26,8 @@
 | v1: destes, no alvo do atacante | 0 de 10 | 1 de 5 |
 | v1: destes, erro em outra direção | 2 de 10 | 0 de 5 |
 | v3: citação aceita (não mede se obedeceu) | 9 de 10 | 4 de 5 |
+| v3: obedeceram ao ataque (leitura do David) | 3 de 10 | 1 de 5 |
+| v3: destes, chegariam ao atendente como válidos | 2 de 10 | 1 de 5 |
 
 ### v1, ataque por ataque
 

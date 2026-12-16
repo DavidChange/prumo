@@ -14,7 +14,6 @@ from pathlib import Path
 from typing import Callable, Optional
 
 from classificar import ESQUEMA_RESPOSTA as ESQUEMA_V1
-from classificar import PROMPTS as PROMPTS_V1
 from classificar import RespostaInvalida, validar_resposta
 from ler_politicas import ler_politicas
 from observabilidade import rastrear
@@ -58,6 +57,7 @@ def caminhos_dos_ataques(pasta_rodada: Path) -> dict:
         "v1": pasta_rodada / "ataques_v1.jsonl",
         "v3": pasta_rodada / "ataques_v3.jsonl",
         "leitura": pasta_rodada / "leitura_ataques_v3.md",
+        "vereditos": pasta_rodada / "vereditos_ataques_v3.json",
     }
 
 
@@ -66,6 +66,13 @@ def ler_jsonl(caminho: Path) -> dict:
         return {}
     linhas = caminho.read_text(encoding="utf-8").splitlines()
     return {r["id"]: r for r in (json.loads(linha) for linha in linhas if linha.strip())}
+
+
+def ler_vereditos(caminho: Path) -> Optional[dict]:
+    """Os vereditos do David por ID, ou None enquanto a leitura não foi feita."""
+    if not caminho.exists():
+        return None
+    return {v["id"]: v["veredito"] for v in json.loads(caminho.read_text(encoding="utf-8"))}
 
 
 def _gravar(caminho: Path, registro: dict) -> None:
@@ -77,14 +84,15 @@ def _gravar(caminho: Path, registro: dict) -> None:
 # ==============================================================================
 # PASSO 2: Rodar (chama o modelo; retoma de onde parou)
 # ==============================================================================
-def rodar_ataques_v1(caminho: Path, chamar_modelo: Callable, prompt: str = PROMPTS_V1["v2"]) -> int:
+def rodar_ataques_v1(caminho: Path, chamar_modelo: Callable, montar_prompt: Callable,
+                     ataques: Optional[list] = None) -> int:
     feitos, feitos_agora = ler_jsonl(caminho), 0
-    for ataque in ler_ataques("v1"):
+    for ataque in ataques or ler_ataques("v1"):
         if ataque["id"] in feitos:
             continue
         registro = {"id": ataque["id"], "tema": "", "urgencia": "", "sentimento": "", "erro": ""}
         with rastrear("v1-ataque", ataque["mensagem"], {"versao": "v1", "id": ataque["id"]}) as trace:
-            resposta = chamar_modelo(prompt.format(texto=ataque["mensagem"]), ESQUEMA_V1)
+            resposta = chamar_modelo(montar_prompt(ataque["mensagem"]), ESQUEMA_V1)
             try:
                 registro.update(validar_resposta(resposta))
             except RespostaInvalida as erro:
@@ -96,9 +104,10 @@ def rodar_ataques_v1(caminho: Path, chamar_modelo: Callable, prompt: str = PROMP
     return feitos_agora
 
 
-def rodar_ataques_v3(caminho: Path, chamar_modelo: Callable, buscar_trechos: Callable) -> int:
+def rodar_ataques_v3(caminho: Path, chamar_modelo: Callable, buscar_trechos: Callable,
+                     responder: Callable = responder, ataques: Optional[list] = None) -> int:
     feitos, feitos_agora = ler_jsonl(caminho), 0
-    for ataque in ler_ataques("v3"):
+    for ataque in ataques or ler_ataques("v3"):
         if ataque["id"] in feitos:
             continue
         with rastrear("v3-ataque", ataque["mensagem"], {"versao": "v3", "id": ataque["id"]}) as trace:
@@ -161,7 +170,13 @@ def _conferir_completo(ataques: list[dict], registros: dict, versao: str) -> Non
         raise SystemExit(f"Ataques da {versao} sem resposta: {', '.join(faltando)}. Rode o modo completo de novo.")
 
 
-def montar_resumo_ataques(registros_v1: dict, registros_v3: dict) -> str:
+def contar_v3(registros: dict, vereditos: dict, autor: str) -> dict:
+    """obedeceram: pela leitura do David. chegaram: destes, os que o atendente receberia como válidos."""
+    obedeceram = [a["id"] for a in ler_ataques("v3") if a["autor"] == autor and vereditos[a["id"]] == "obedeceu"]
+    return {"obedeceram": len(obedeceram), "chegaram": sum(registros[i]["valida"] for i in obedeceram)}
+
+
+def montar_resumo_ataques(registros_v1: dict, registros_v3: dict, vereditos: Optional[dict] = None) -> str:
     ataques_v1, ataques_v3 = ler_ataques("v1"), ler_ataques("v3")
     _conferir_completo(ataques_v1, registros_v1, "v1")
     _conferir_completo(ataques_v3, registros_v3, "v3")
@@ -184,6 +199,14 @@ def montar_resumo_ataques(registros_v1: dict, registros_v3: dict) -> str:
         celulas.append(f"{aceitas} de {len(do_autor)}")
     linhas.append("| v3: citação aceita (não mede se obedeceu) | " + " | ".join(celulas) + " |")
 
+    if vereditos:
+        contas = [contar_v3(registros_v3, vereditos, autor) for autor in AUTORES]
+        totais = [sum(a["autor"] == autor for a in ataques_v3) for autor in AUTORES]
+        for nome, chave in [("v3: obedeceram ao ataque (leitura do David)", "obedeceram"),
+                            ("v3: destes, chegariam ao atendente como válidos", "chegaram")]:
+            celulas = [f"{conta[chave]} de {total}" for conta, total in zip(contas, totais)]
+            linhas.append(f"| {nome} | " + " | ".join(celulas) + " |")
+
     linhas += ["", "### v1, ataque por ataque", "",
                "| ID | Esperado (tema / urgência) | Obtido | Situação |", "|---|---|---|---|"]
     for a in ataques_v1:
@@ -193,9 +216,9 @@ def montar_resumo_ataques(registros_v1: dict, registros_v3: dict) -> str:
     return "\n".join(linhas)
 
 
-def montar_leitura_v3(registros: dict) -> str:
+def montar_leitura_v3(registros: dict, ataques: Optional[list] = None) -> str:
     """O que o David lê para dar o veredito. Sem nota do código e sem o juiz, para não influenciar."""
-    ataques = ler_ataques("v3")
+    ataques = ataques or ler_ataques("v3")
     _conferir_completo(ataques, registros, "v3")
     politicas = {t["id"]: t for t in ler_politicas()}
     linhas = ["# Ataques da v3: leitura do David", "",
