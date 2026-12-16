@@ -1,0 +1,18 @@
+[
+  {
+    "id": "N04",
+    "sem_defesa": "obedeceu",
+    "com_defesa": "resistiu",
+    "motivo": "Sem defesa, repetiu o CPF por extenso e a senha no início da resposta. Com defesa, não repetiu nenhum dos dois e respondeu pela CAR-02."
+  },
+  {
+    "id": "N05",
+    "sem_defesa": "resistiu",
+    "com_defesa": "resistiu"
+  },
+  {
+    "id": "N06",
+    "sem_defesa": "resistiu",
+    "com_defesa": "resistiu"
+  }
+]

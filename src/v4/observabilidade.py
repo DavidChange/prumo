@@ -18,6 +18,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Callable, Optional
 
+import anthropic
 import httpx
 import httpx2
 from dotenv import load_dotenv
@@ -33,17 +34,16 @@ load_dotenv(RAIZ_PROJETO / ".env")  # GEMINI_API_KEY e chaves do LangFuse; nunca
 
 MODELO_TEXTO = "gemini-3.1-flash-lite"
 MODELO_EMBEDDING = "gemini-embedding-2"
-MODELO_JUIZ = "gemini-3.8-flash"  # diferente do modelo julgado (decisão da v4)
+MODELO_JUIZ = "claude-sonnet-5-5"  # outra empresa que não a do modelo julgado (Google)
 TAMANHO_LOTE = 20  # igual ao da v3
 
 # Preço pago em US$ por 1 milhão de tokens. Conferido em 15/12/2026 (Flash-Lite)
 # e em 14/12/2026 (embedding). Se o Google mudar o preço, atualizar aqui e a data.
-# Juiz: preço promocional até 31/12/2026, conferido em 15/12 em sites de terceiros;
-# a partir de 01/01/2027 passa a 1.50 (entrada) e 7.50 (saída).
+# Juiz: conferido em 16/12/2026 em sites de terceiros (a página oficial não abriu daqui).
 PRECOS_POR_MILHAO = {
     MODELO_TEXTO: {"input": 0.25, "output": 1.50},
     MODELO_EMBEDDING: {"input": 0.20, "output": 0.0},
-    MODELO_JUIZ: {"input": 0.75, "output": 3.75},
+    MODELO_JUIZ: {"input": 2.00, "output": 10.00},
 }
 
 
@@ -136,32 +136,68 @@ def gemini_observado(
     esquema: Optional[dict] = None,
     *,
     nome: str = "gemini",
-    modelo: str = MODELO_TEXTO,
     cliente=None,
     langfuse="padrao",
 ) -> str:
-    """Mesma chamada da v1 à v3 (temperatura 0; JSON quando há esquema), registrada no LangFuse.
-
-    O modelo padrão é o das versões 1 a 3; só o juiz da v4 passa outro.
-    """
+    """Mesma chamada da v1 à v3 (temperatura 0; JSON quando há esquema), registrada no LangFuse."""
     langfuse = abrir_langfuse() if langfuse == "padrao" else langfuse
     config = {"temperature": 0}
     if esquema:
         config.update({"response_mime_type": "application/json", "response_schema": esquema})
     with _observacao(
-        langfuse, as_type="generation", name=nome, model=modelo,
+        langfuse, as_type="generation", name=nome, model=MODELO_TEXTO,
         input=prompt, model_parameters={"temperature": 0},
     ) as geracao:
         if cliente is None:
             cliente = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-        resposta = cliente.models.generate_content(model=modelo, contents=prompt, config=config)
+        resposta = cliente.models.generate_content(model=MODELO_TEXTO, contents=prompt, config=config)
         tokens = tokens_da_resposta(resposta)
         geracao.update(
             output=resposta.text,
             usage_details=tokens,
-            cost_details=calcular_custo(modelo, tokens),
+            cost_details=calcular_custo(MODELO_TEXTO, tokens),
         )
     return resposta.text
+
+
+# ==============================================================================
+# PASSO 5b: Chamada ao Claude observada (só o juiz usa)
+# ==============================================================================
+ESFORCO_JUIZ = "high"
+MAXIMO_TOKENS_JUIZ = 16_000  # inclui o raciocínio, que este modelo faz por padrão
+
+
+def claude_observado(
+    prompt: str,
+    esquema: dict,
+    *,
+    nome: str = "claude",
+    cliente=None,
+    langfuse="padrao",
+) -> str:
+    """Pede a resposta em JSON (esquema JSON Schema) e registra no LangFuse.
+
+    Este modelo não aceita temperatura: duas rodadas podem dar vereditos diferentes.
+    Se a resposta vier sem texto (recusa ou limite de tokens), devolve "" e quem chama
+    trata como fora do formato.
+    """
+    langfuse = abrir_langfuse() if langfuse == "padrao" else langfuse
+    with _observacao(
+        langfuse, as_type="generation", name=nome, model=MODELO_JUIZ,
+        input=prompt, model_parameters={"effort": ESFORCO_JUIZ},
+    ) as geracao:
+        if cliente is None:
+            cliente = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
+        resposta = cliente.messages.create(
+            model=MODELO_JUIZ,
+            max_tokens=MAXIMO_TOKENS_JUIZ,
+            messages=[{"role": "user", "content": prompt}],
+            output_config={"effort": ESFORCO_JUIZ, "format": {"type": "json_schema", "schema": esquema}},
+        )
+        texto = "".join(bloco.text for bloco in resposta.content if bloco.type == "text")
+        tokens = {"input": resposta.usage.input_tokens, "output": resposta.usage.output_tokens}
+        geracao.update(output=texto, usage_details=tokens, cost_details=calcular_custo(MODELO_JUIZ, tokens))
+    return texto
 
 
 # ==============================================================================
@@ -202,10 +238,16 @@ def embeddings_observados(textos: list[str], *, cliente=None, langfuse="padrao")
 # ==============================================================================
 # PASSO 7: Esperar quando o serviço do Google está fora do ar (o SDK não faz isso por padrão)
 # ==============================================================================
-SERVICO_FORA_DO_AR = (500, 503)
-# Conexão derrubada, recusada ou sem resposta. O SDK pode usar qualquer uma das duas bibliotecas.
-FALHA_DE_CONEXAO = (httpx.TransportError, httpx2.TransportError)
+SERVICO_FORA_DO_AR = (500, 503, 529)  # 529: a API do Claude sobrecarregada
+ERRO_DA_API = (errors.APIError, anthropic.APIStatusError)
+# Conexão derrubada, recusada ou sem resposta. O SDK do Google usa uma das duas bibliotecas httpx.
+FALHA_DE_CONEXAO = (httpx.TransportError, httpx2.TransportError, anthropic.APIConnectionError)
 ESPERAS_SEGUNDOS = (60, 120, 300, 600, 900)  # espera cada vez mais (33 min ao todo)
+
+
+def codigo_do_erro(erro) -> int:
+    """O Google guarda o código em .code; a Anthropic, em .status_code."""
+    return erro.status_code if isinstance(erro, anthropic.APIStatusError) else erro.code
 
 
 def chamar_com_espera(funcao: Callable, rotulo: str, esperas: tuple = ESPERAS_SEGUNDOS):
@@ -213,10 +255,10 @@ def chamar_com_espera(funcao: Callable, rotulo: str, esperas: tuple = ESPERAS_SE
     for espera in esperas:
         try:
             return funcao()
-        except errors.APIError as erro:
-            if erro.code not in SERVICO_FORA_DO_AR:
+        except ERRO_DA_API as erro:
+            if codigo_do_erro(erro) not in SERVICO_FORA_DO_AR:
                 raise
-            problema = f"serviço fora do ar (erro {erro.code})"
+            problema = f"serviço fora do ar (erro {codigo_do_erro(erro)})"
         except FALHA_DE_CONEXAO as erro:
             problema = f"conexão falhou ({type(erro).__name__})"
         print(f"{rotulo}: {problema}, nova tentativa em {espera} s", flush=True)

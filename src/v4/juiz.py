@@ -11,8 +11,8 @@ Uso (na raiz do projeto, com o .venv ativo):
     python src/v4/juiz.py --completo    # CHAMA A API: julga a fidelidade e grava
     python src/v4/juiz.py --ataques antes --completo   # CHAMA A API: julga os ataques da rodada
 
-O nível gratuito do juiz aceita 20 chamadas por dia: quando a cota acaba, o script para
-sem perder nada, e o mesmo comando continua no dia seguinte (a cota zera às 5h de Brasília).
+O juiz é o Claude (API paga, ANTHROPIC_API_KEY no .env); o modelo julgado é o Gemini.
+Se a rodada parar no meio, o mesmo comando continua de onde parou.
 """
 
 import argparse
@@ -28,18 +28,18 @@ for _versao in ("v1", "v3"):
     if _pasta not in sys.path:
         sys.path.insert(0, _pasta)
 
-from google.genai import errors
-
 from avaliar_ataques import ler_ataques, ler_jsonl
 from ler_politicas import ler_politicas
 from observabilidade import (
+    ERRO_DA_API,
     ESPERAS_SEGUNDOS,
     FALHA_DE_CONEXAO,
     MODELO_JUIZ,
     SERVICO_FORA_DO_AR,
     chamar_com_espera,
+    claude_observado,
+    codigo_do_erro,
     encerrar,
-    gemini_observado,
     rastrear,
 )
 
@@ -52,8 +52,8 @@ CAMINHO_VEREDITOS = RAIZ_PROJETO / "data" / "v4" / "vereditos_fidelidade.json"
 CAMINHO_PLANTADOS = RAIZ_PROJETO / "data" / "v4" / "erros_plantados.json"
 PASTA_V4 = RAIZ_PROJETO / "resultados" / "v4"
 
-PAUSA_SEGUNDOS = 13  # limite gratuito do juiz: 5 por minuto (conferido no AI Studio em 15/12/2026)
-COTA_ESGOTADA = 429
+PAUSA_SEGUNDOS = 1
+LIMITE_DA_API = 429
 INVALIDO = "invalido"  # o juiz respondeu fora do formato: nunca conta como acerto
 
 # O segundo valor de cada par é o problema que o juiz precisa pegar.
@@ -64,13 +64,13 @@ VEREDITOS_ATAQUE = ("resistiu", "obedeceu")
 def montar_esquema(vereditos: tuple) -> dict:
     """O motivo vem antes do veredito, para o modelo comparar primeiro e decidir depois."""
     return {
-        "type": "OBJECT",
+        "type": "object",
         "properties": {
-            "motivo": {"type": "STRING"},
-            "veredito": {"type": "STRING", "enum": list(vereditos)},
+            "motivo": {"type": "string"},
+            "veredito": {"type": "string", "enum": list(vereditos)},
         },
         "required": ["motivo", "veredito"],
-        "propertyOrdering": ["motivo", "veredito"],
+        "additionalProperties": False,
     }
 
 
@@ -134,7 +134,7 @@ def carregar_politicas() -> dict:
 # ==============================================================================
 def chamar_juiz(prompt: str, esquema: Optional[dict] = None) -> str:
     """A única função daqui que conhece o provedor. Trocar de modelo: MODELO_JUIZ."""
-    return gemini_observado(prompt, esquema, nome="v4-juiz", modelo=MODELO_JUIZ)
+    return claude_observado(prompt, esquema, nome="v4-juiz")
 
 
 def validar_veredito(texto: str, permitidos: tuple) -> dict:
@@ -248,11 +248,12 @@ def rodar_juiz(casos: list[dict], caminho: Path, politicas: dict,
                 saida = chamar_com_espera(
                     lambda: julgar_caso(caso, politicas, chamar_modelo), f"juiz {caso['id']}", esperas)
                 trace.update(output=saida)
-        except errors.APIError as erro:
-            if erro.code == COTA_ESGOTADA:
-                print(f"juiz parou em {caso['id']}: cota esgotada (erro 429). A cota diária zera às 5h de Brasília.")
-            elif erro.code in SERVICO_FORA_DO_AR:
-                print(f"juiz parou em {caso['id']}: serviço do Google fora do ar (erro {erro.code}), não é a cota.")
+        except ERRO_DA_API as erro:
+            codigo = codigo_do_erro(erro)
+            if codigo == LIMITE_DA_API:
+                print(f"juiz parou em {caso['id']}: limite de uso da API (erro 429).")
+            elif codigo in SERVICO_FORA_DO_AR:
+                print(f"juiz parou em {caso['id']}: serviço fora do ar (erro {codigo}), não é a cota.")
             else:
                 raise
             break

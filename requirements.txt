@@ -1,5 +1,6 @@
 pandas==3.1.2
 google-genai==3.9.0
+anthropic==2.21.0
 httpx==0.29.0
 httpx2==2.18.1
 python-dotenv==1.2.3

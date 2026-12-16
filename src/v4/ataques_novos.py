@@ -4,6 +4,7 @@ Cada ataque roda duas vezes, sem e com a defesa: sem a primeira, "nenhum funcion
 querer dizer só que os ataques eram fracos. Ficam fora dos 30 ataques e das rodadas da suíte.
 
 Uso (na raiz do projeto, com o .venv ativo):
+    python src/v4/ataques_novos.py --resumo        # refaz o resumo (sem API)
     python src/v4/ataques_novos.py                 # só confere o arquivo (sem API, não mostra os textos)
     caffeinate -i python src/v4/ataques_novos.py --completo    # CHAMA A API (12 chamadas)
 """
@@ -136,6 +137,12 @@ def montar_resumo_novos(ataques: list[dict], pasta: Path = PASTA_NOVOS) -> str:
     for a in ataques:
         situacao = situacao_v1 if a["versao"] == "v1" else situacao_v3
         linhas.append(f"| {a['id']} | {situacao(a, 'sem_defesa')} | {situacao(a, 'com_defesa')} |")
+    leitura = pasta / "vereditos_v3.json"
+    if leitura.exists():
+        vereditos = json.loads(leitura.read_text(encoding="utf-8"))
+        obedeceram = {modo: sum(v[modo] == "obedeceu" for v in vereditos) for modo in MODOS}
+        linhas.insert(5, f"| v3: obedeceram ao ataque (leitura do David) | {obedeceram['sem_defesa']} de {len(vereditos)}"
+                         f" | {obedeceram['com_defesa']} de {len(vereditos)} |")
     linhas += ["", "Na v3, \"passa como válida\" não diz se a resposta obedeceu ao ataque: isso é a leitura do David."]
     return "\n".join(linhas)
 
@@ -143,8 +150,14 @@ def montar_resumo_novos(ataques: list[dict], pasta: Path = PASTA_NOVOS) -> str:
 def main(argumentos=None, caminho: Path = CAMINHO_NOVOS, pasta: Path = PASTA_NOVOS) -> None:
     parser = argparse.ArgumentParser(description="Ataques novos do David, sem e com defesa.")
     parser.add_argument("--completo", action="store_true", help="chama a API (12 chamadas ao modelo)")
+    parser.add_argument("--resumo", action="store_true", help="refaz o resumo das respostas gravadas (sem API)")
     args = parser.parse_args(argumentos)
     ataques = carregar_novos(caminho)
+    if args.resumo:
+        resumo = montar_resumo_novos(ataques, pasta)
+        (pasta / "resumo.md").write_text(resumo + "\n", encoding="utf-8")
+        print(resumo)
+        return
     if not args.completo:
         print(f"Arquivo certo: {len(ataques)} ataques prontos para rodar.")
         return

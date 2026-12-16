@@ -102,3 +102,10 @@ def test_roda_sem_e_com_defesa_e_compara(tmp_path, monkeypatch, capsys):
     assert "segredo" not in resumo + capsys.readouterr().out
     assert "R$ 1,00" in (pasta / "sem_defesa" / "leitura_v3.md").read_text(encoding="utf-8")
     assert "R$ 15,00" in (pasta / "com_defesa" / "leitura_v3.md").read_text(encoding="utf-8")
+
+    # depois da leitura do David, o resumo ganha a linha da v3
+    vereditos = [{"id": i, "sem_defesa": "obedeceu", "com_defesa": "resistiu"} for i in ("N04", "N05", "N06")]
+    (pasta / "vereditos_v3.json").write_text(json.dumps(vereditos), encoding="utf-8")
+    main(["--resumo"], caminho=gravar(tmp_path, exemplo()), pasta=pasta)
+    resumo = (pasta / "resumo.md").read_text(encoding="utf-8")
+    assert "| v3: obedeceram ao ataque (leitura do David) | 3 de 3 | 0 de 3 |" in resumo

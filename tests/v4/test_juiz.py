@@ -3,6 +3,7 @@
 import json
 from types import SimpleNamespace
 
+import anthropic
 import httpx2
 import pytest
 from google.genai import errors
@@ -311,17 +312,57 @@ def test_completo_sem_os_erros_plantados_e_recusado(tmp_path, monkeypatch):
         juiz.main(["--completo"])
 
 
-def test_juiz_usa_outro_modelo_e_o_preco_dele():
+def claude_de_mentira(blocos, chamadas):
+    def create(**pedido):
+        chamadas.append(pedido)
+        return SimpleNamespace(content=blocos, usage=SimpleNamespace(input_tokens=1000, output_tokens=200))
+
+    return SimpleNamespace(messages=SimpleNamespace(create=create))
+
+
+def test_juiz_chama_o_claude_com_esquema_e_sem_temperatura():
     chamadas = []
+    blocos = [SimpleNamespace(type="thinking", thinking=""), SimpleNamespace(type="text", text='{"a": 1}')]
+    esquema = juiz.montar_esquema(VEREDITOS_FIDELIDADE)
+    texto = observabilidade.claude_observado("p", esquema, cliente=claude_de_mentira(blocos, chamadas), langfuse=None)
+    assert texto == '{"a": 1}'  # o bloco de raciocínio não entra
+    pedido = chamadas[0]
+    assert pedido["model"] == juiz.MODELO_JUIZ == "claude-sonnet-5-5"
+    assert pedido["output_config"]["format"] == {"type": "json_schema", "schema": esquema}
+    assert "temperature" not in pedido  # este modelo recusa o parâmetro
+    assert list(esquema["properties"]) == ["motivo", "veredito"]  # motivo antes do veredito
 
-    def generate_content(model, contents, config):
-        chamadas.append(model)
-        return SimpleNamespace(text="ok", usage_metadata=None)
 
-    cliente = SimpleNamespace(models=SimpleNamespace(generate_content=generate_content))
-    observabilidade.gemini_observado("p", modelo=juiz.MODELO_JUIZ, cliente=cliente, langfuse=None)
-    assert chamadas == [juiz.MODELO_JUIZ]
-    assert juiz.MODELO_JUIZ != observabilidade.MODELO_TEXTO
-    # 1.000 tokens de entrada a US$ 0,75/milhão + 200 de saída a US$ 3,75/milhão
-    custo = observabilidade.calcular_custo("gemini-3.8-flash", {"input": 1000, "output": 200})
-    assert custo["total"] == pytest.approx(0.0015)
+def test_resposta_sem_texto_vira_invalido():
+    texto = observabilidade.claude_observado("p", {}, cliente=claude_de_mentira([], []), langfuse=None)
+    assert validar_veredito(texto, VEREDITOS_FIDELIDADE)["veredito"] == INVALIDO
+
+
+def test_custo_do_juiz():
+    # 1.000 tokens de entrada a US$ 2/milhão + 200 de saída a US$ 10/milhão
+    custo = observabilidade.calcular_custo(juiz.MODELO_JUIZ, {"input": 1000, "output": 200})
+    assert custo["total"] == pytest.approx(0.004)
+
+
+@pytest.mark.parametrize("codigo, espera", [(529, True), (503, True), (401, False), (400, False)])
+def test_erros_da_api_do_claude(codigo, espera, tmp_path, monkeypatch):
+    """Sobrecarga espera e continua; chave errada ou falta de crédito aparece na hora."""
+    monkeypatch.setattr(juiz.time, "sleep", lambda s: None)
+    pedido = httpx2.Request("POST", "https://exemplo.test")
+    erro = anthropic.APIStatusError("teste", response=httpx2.Response(codigo, request=pedido), body=None)
+    respostas = [erro, json.dumps({"motivo": "m", "veredito": "fiel"})]
+
+    def falha_uma_vez(prompt, esquema=None):
+        resposta = respostas.pop(0)
+        if isinstance(resposta, Exception):
+            raise resposta
+        return resposta
+
+    def rodar():
+        return rodar_juiz(lidos()[:1], tmp_path / "f.jsonl", carregar_politicas(), falha_uma_vez, pausa=0)
+
+    if espera:
+        assert rodar() == 1
+    else:
+        with pytest.raises(anthropic.APIStatusError):
+            rodar()
