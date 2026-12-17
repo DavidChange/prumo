@@ -538,3 +538,30 @@
 ### Pendências
 - Handoff da v5 (FastAPI, Docker, Postgres com pgvector, deploy e servidor MCP).
 - Próximos passos da v4 registrados no README: mascarar dado pessoal antes do envio ao modelo, ataques escritos por quem não conhece o projeto e juiz melhorado com casos novos. P10 e P13 da v3 continuam abertas.
+
+## v5 — Produção (API, Docker, Postgres, deploy e MCP)
+
+### 16/12/2026
+- Início da v5 pelo escopo. Conferido antes: último commit `f10ec38`, árvore limpa, 306 testes passando. O Docker ainda não está instalado no Mac.
+- `docs/v5/problema_e_escopo.md` escrito pelo Claude, com 7 decisões validadas uma a uma pelo David. O documento inteiro foi validado no mesmo dia.
+
+### Decisões tomadas (problema e escopo)
+- **API com as três funções,** nesta ordem: `/sugerir`, `/classificar` e `/perguntar`. Critério do David para a v2 ficar no SQLite: só se, no Postgres, ela errar alguma das 30 perguntas que hoje acerta e uma revisão não resolver. As notas de antes e depois da revisão são publicadas, e o guardrail também precisa passar.
+- **Acesso, definido pelo David:** nenhuma rota no endereço público sem chave e limite de uso, com uma chave separada, só da gestão, para a `/perguntar`. Exceções: a página `/docs` e a rota que informa se o serviço está no ar.
+- **Migração do SQLite e do Chroma para o Postgres com pgvector,** provada em quatro etapas, da mais barata à mais cara: dados, consultas, busca e agente. Os 40 vetores são copiados do Chroma, e não gerados de novo, para não misturar a troca de banco com a troca de vetores.
+- **Deploy no Render (API) e no Neon (Postgres),** nos planos gratuitos. Alternativas avaliadas: Railway e Google Cloud Run.
+- **Limite contado em chamadas ao modelo, no Postgres:** por dia, 120 para o atendimento e 80 para a gestão; por minuto, 6 para cada um. A cota gratuita de 500 por dia é do projeto inteiro e é dividida com as avaliações.
+- **Máscara de CPF, CNPJ, cartão e senha com números na entrada da API,** antes do modelo e dos registros. Nenhum dos 160 textos dos gabaritos tem esses dados.
+- **Servidor MCP no computador do usuário, chamando a API pública,** para as proteções ficarem num lugar só. O MCP remoto fica em próximos passos.
+- **Curso da v5:** cinco páginas do tutorial oficial do FastAPI, antes do código da `/sugerir`. Prova: o David explica o que acontece com um pedido com a chave errada e como um teste mostra que o modelo não foi chamado.
+- **A migração para pacotes do Python, prevista na v3 para a v5, não entra.** Os nomes únicos e o teste-guarda continuam valendo.
+
+### Achados durante o escopo
+- O avaliador da v2 marca como erradas respostas certas que cheguem como `Decimal` ou `date`, tipos que o Postgres pode devolver (testado). A v5 converte os valores antes de avaliar.
+- A regra da v4 para número pessoal confunde data seguida de valor com documento ("paguei em 01/12/2026 1500 reais"). A máscara usa formatos próprios, mais exatos. Na conferência da resposta, a regra da v4 continua como está: o pior efeito é recusar uma sugestão boa.
+- **Suposição corrigida:** o plano de memória contava com uma imagem sem o Chroma, mas a defesa da v4 depende da v3, que carrega o Chroma ao ser importada. Aprovado carregar o Chroma só dentro das funções que o usam, em `src/v3/indexar_politicas.py`, sem mudar prompt, busca ou conferências. A alteração vai em commit próprio.
+
+### Pendências
+- Instalar o Docker no Mac e subir o Postgres com pgvector.
+- Alterar `src/v3/indexar_politicas.py` e conferir os 306 testes.
+- Confirmar no cadastro o limite de memória do plano gratuito do Render.
