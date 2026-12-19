@@ -15,6 +15,9 @@ RAIZ_PROJETO = Path(__file__).resolve().parent.parent.parent
 load_dotenv(RAIZ_PROJETO / ".env")
 
 ENDERECO_LOCAL = "postgresql://prumo:prumo_local@127.0.0.1:5432/prumo"
+# Usuário que só lê tickets e parametros: é com ele que as consultas escritas pelo modelo rodam.
+USUARIO_LEITOR = "prumo_leitor"
+ENDERECO_LOCAL_LEITOR = f"postgresql://{USUARIO_LEITOR}:leitor_local@127.0.0.1:5432/prumo"
 DIMENSOES = 3072  # tamanho do vetor do gemini-embedding-2
 
 # ==============================================================================
@@ -51,12 +54,29 @@ CREATE TABLE trechos (
 )
 """
 
+# Uma linha por chamada ao modelo: é o contador dos limites de uso. Não guarda a mensagem.
+SQL_CRIAR_USO = """
+CREATE TABLE IF NOT EXISTS uso (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    perfil TEXT NOT NULL,
+    momento TIMESTAMPTZ NOT NULL DEFAULT now()
+)
+"""
+
 
 # ==============================================================================
 # PASSO 2: Conectar
 # ==============================================================================
 def endereco_do_banco() -> str:
     return os.environ.get("DATABASE_URL") or ENDERECO_LOCAL
+
+
+def endereco_do_leitor() -> str:
+    """Com DATABASE_URL definida, o leitor também precisa estar: nunca cai no usuário dono por engano."""
+    leitor = os.environ.get("DATABASE_URL_LEITOR")
+    if not leitor and os.environ.get("DATABASE_URL"):
+        raise RuntimeError("Falta DATABASE_URL_LEITOR: a v2 não roda com o usuário dono do banco.")
+    return leitor or ENDERECO_LOCAL_LEITOR
 
 
 def conectar(endereco: str | None = None) -> psycopg.Connection:

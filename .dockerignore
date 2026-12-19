@@ -1,0 +1,5 @@
+# Ignora tudo e libera só o necessário: um .env ou arquivo novo nunca entra na imagem por engano
+*
+!requirements-api.txt
+!src
+**/__pycache__

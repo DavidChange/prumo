@@ -13,11 +13,21 @@ from datetime import datetime
 from pathlib import Path
 
 import psycopg
+from psycopg import sql
 
 RAIZ_PROJETO = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(RAIZ_PROJETO / "src" / "v3"))
 
-from banco import DIMENSOES, SQL_CRIAR_PARAMETROS, SQL_CRIAR_TICKETS, SQL_CRIAR_TRECHOS, conectar
+from banco import (
+    DIMENSOES,
+    SQL_CRIAR_PARAMETROS,
+    SQL_CRIAR_TICKETS,
+    SQL_CRIAR_TRECHOS,
+    SQL_CRIAR_USO,
+    USUARIO_LEITOR,
+    conectar,
+    endereco_do_leitor,
+)
 from indexar_politicas import NOME_COLECAO, PASTA_CHROMA, abrir_chroma
 
 CAMINHO_SQLITE = RAIZ_PROJETO / "data" / "prumo.db"
@@ -92,12 +102,27 @@ def gravar_trechos(conexao: psycopg.Connection, trechos: list[dict], dimensoes: 
         )
 
 
+def criar_leitor(conexao: psycopg.Connection, endereco: str) -> None:
+    """Cria (ou atualiza) o usuário que só lê tickets e parametros, com a senha do endereço dele."""
+    dados = psycopg.conninfo.conninfo_to_dict(endereco)
+    if dados.get("user") != USUARIO_LEITOR or not dados.get("password"):
+        raise ValueError(f"DATABASE_URL_LEITOR precisa usar o usuário {USUARIO_LEITOR} e ter senha.")
+    existe = conexao.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (USUARIO_LEITOR,)).fetchone()
+    leitor = sql.Identifier(USUARIO_LEITOR)
+    conexao.execute(sql.SQL("{} ROLE {} LOGIN PASSWORD {}").format(
+        sql.SQL("ALTER" if existe else "CREATE"), leitor, sql.Literal(dados["password"])))
+    conexao.execute(sql.SQL("ALTER ROLE {} SET default_transaction_read_only = on").format(leitor))
+    conexao.execute(sql.SQL("GRANT SELECT ON tickets, parametros TO {}").format(leitor))
+
+
 def main() -> None:
     tickets, parametros = ler_sqlite()
     trechos = ler_chroma()
     with conectar() as conexao:
         gravar_tickets(conexao, tickets, parametros)
         gravar_trechos(conexao, trechos)
+        conexao.execute(SQL_CRIAR_USO)
+        criar_leitor(conexao, endereco_do_leitor())
     print(f"Copiados para o Postgres: {len(tickets)} tickets, {len(parametros)} parâmetro(s) "
           f"e {len(trechos)} trechos com os vetores do Chroma.")
 

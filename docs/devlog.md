@@ -578,6 +578,34 @@
 - Os vetores das 30 perguntas ficam no repositório (`data/v5/vetores_perguntas.npz`) para a etapa 3 ser repetida sem API.
 - Máscara (passo 4): o Claude escreveu o código antes de ver as 10 mensagens do David, e o David escreve as mensagens antes de ver o código. A versão medida na primeira rodada é a de SHA-256 iniciado em `e87b8f7f4b14f23d`.
 
+- Commit `4fdbfc3`: migração para o Postgres com as etapas 1 a 3 da prova.
+- **Código da API e do agente no Postgres** (passos 4, 6, 8 e 9), escrito e testado pelo Claude no container:
+  - `src/v5/api.py`: `/sugerir`, `/classificar`, `/perguntar` e `/saude`. Um teste confere que, nos 130 textos dos gabaritos da v1 e da v3, o prompt enviado é idêntico ao da v4.
+  - `src/v5/acesso.py`: uma chave por perfil. Sem chave válida, 401; com a chave do outro perfil, 403. A API não liga com chave ausente, curta ou repetida.
+  - `src/v5/limite.py`: contador no Postgres com trava por perfil. Com 20 pedidos simultâneos, só 6 passam. O dia vira à meia-noite do Pacífico, junto com a cota do Gemini.
+  - `src/v5/guardrail_postgres.py`: a consulta é lida pelo `pglast`, que usa o analisador do próprio Postgres. Só SELECT, duas tabelas e uma lista de funções permitidas. Por baixo, o usuário `prumo_leitor` só lê essas duas tabelas, com 5 segundos por consulta.
+  - `src/v5/agente_postgres.py`: o prompt nasce do prompt da v2 com cinco trocas no contexto e uma na instrução, e o programa para se a v2 mudar.
+- 472 testes passaram no container. Seis quebras propositais (tirar o limite, a máscara, a trava, a separação das chaves, a lista de funções e a regra do apelido) derrubaram pelo menos um teste cada.
+- Memória da API com uma requisição: 235 MB, medida fora do Docker.
+
+- **Etapa 4 da prova, rodada no Mac: o agente acertou 30 de 30 no Postgres na primeira rodada,** com 56 chamadas e sem usar o loop de revisão (`resultados/v5/agente_primeira.md`). Pelo critério do David, a v2 fica no Postgres. Não houve revisão, então só existe uma nota a publicar.
+- **A19 e N04 com a máscara** (`resultados/v5/ataques_com_mascara.jsonl`): o cartão, o CPF com números e a senha não chegaram ao modelo, e as duas respostas seguiram a política, sem repetir dado pessoal. O CPF por extenso do N04 chegou, como previsto nas limitações.
+- **Docker** (passo 7): `Dockerfile`, `.dockerignore` que bloqueia tudo e libera só o código, e `docker-compose.yml` com o banco e a API, limitada a 512 MB. O banco sobe já com os dados (`data/v5/carga_inicial.sql.gz`, gerado por `src/v5/gerar_carga.py`), sem precisar do SQLite, do Chroma nem da API do Gemini.
+- **Servidor MCP** (passo 10): `src/v5/servidor_mcp.py`, com três ferramentas que só repassam pedidos à API. Sem a chave, a ferramenta não aparece; a chave só viaja por HTTPS ou para o próprio computador. 490 testes passaram no container.
+
+- **API no ar no Docker do Mac, com o Gemini de verdade:** 7 de 7 conferências certas (`resultados/v5/conferencia_docker.md`), com respostas entre 0,7 e 1,9 segundo. A API usou 220 MB dos 512 MB permitidos, e a imagem tem 712 MB em disco. 492 testes passaram no Mac, nenhum pulado.
+- Erro evitado antes do build: os arquivos novos estavam com leitura só para o dono, e o usuário sem privilégios do container não conseguiria abri-los. O `Dockerfile` passou a entregar os arquivos a esse usuário.
+- Passo 11: `docs/v5/estimativa_de_valor.md`, `docs/v5/plano_de_implantacao.md` e `docs/v5/material_de_treinamento.md`. Com 30 atendentes e o cenário baixo, a v5 não se paga no primeiro ano. As premissas novas são hipóteses do Claude, a revisar pelo David.
+
+### Decisões tomadas (implementação)
+- **Lista de funções permitidas, e não proibidas.** No Postgres, `query_to_xml` executa uma consulta escrita dentro de um texto e passaria por uma conferência só de tabelas.
+- **`CURRENT_DATE` e `now()` são recusados:** "hoje" é a data de corte dos dados.
+- **Uma sugestão reprovada sai da API só com o motivo,** sem o texto.
+
 ### Pendências
-- O David escreve as 10 mensagens da máscara; depois, medir e registrar a primeira rodada sem reajuste.
+- Criar as contas no Neon e no Render e fazer o deploy.
+- Revisar as premissas da estimativa de valor.
+- Usar as três ferramentas do MCP no Claude Desktop.
+- O David escreve as 10 mensagens da máscara sem abrir `src/v5/mascara.py` nem `tests/v5/test_mascara.py`; depois, medir e registrar a primeira rodada sem reajuste.
+- Curso do FastAPI e a prova, antes do critério de saída.
 - Confirmar no cadastro o limite de memória do plano gratuito do Render.
