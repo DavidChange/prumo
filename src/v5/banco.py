@@ -80,8 +80,11 @@ def endereco_do_leitor() -> str:
 
 
 def conectar(endereco: str | None = None) -> psycopg.Connection:
-    """Desiste em 5 segundos. Usada com `with`: grava tudo no final ou, se der erro, não grava nada."""
-    return psycopg.connect(endereco or endereco_do_banco(), connect_timeout=5)
+    """Desiste em 10 segundos: o Neon também dorme e leva um instante para acordar.
+
+    Usada com `with`: grava tudo no final ou, se der erro, não grava nada.
+    """
+    return psycopg.connect(endereco or endereco_do_banco(), connect_timeout=10)
 
 
 # ==============================================================================

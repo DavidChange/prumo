@@ -597,15 +597,18 @@
 - Erro evitado antes do build: os arquivos novos estavam com leitura só para o dono, e o usuário sem privilégios do container não conseguiria abri-los. O `Dockerfile` passou a entregar os arquivos a esse usuário.
 - Passo 11: `docs/v5/estimativa_de_valor.md`, `docs/v5/plano_de_implantacao.md` e `docs/v5/material_de_treinamento.md`. Com 30 atendentes e o cenário baixo, a v5 não se paga no primeiro ano. As premissas novas são hipóteses do Claude, a revisar pelo David.
 
+- Commit `9d04106`: API, agente no Postgres, Docker e servidor MCP.
+- **Dados no Neon** (plano gratuito, Ohio, Postgres 18): etapas 1 a 3 da prova sem nenhuma diferença (`resultados/v5/migracao_neon.md`). `src/v5/preparar_deploy.py` cria o usuário leitor, migra e prepara as variáveis do Render sem mostrar nenhuma. A chave da Anthropic não vai para o Render, porque só o juiz da v4 a usa.
+- Render: 512 MB de memória confirmados na tela do plano gratuito, com 0,1 de CPU. O serviço lê o repositório público, sem acesso à conta do GitHub; por isso, cada publicação é manual.
+
 ### Decisões tomadas (implementação)
 - **Lista de funções permitidas, e não proibidas.** No Postgres, `query_to_xml` executa uma consulta escrita dentro de um texto e passaria por uma conferência só de tabelas.
 - **`CURRENT_DATE` e `now()` são recusados:** "hoje" é a data de corte dos dados.
 - **Uma sugestão reprovada sai da API só com o motivo,** sem o texto.
 
 ### Pendências
-- Criar as contas no Neon e no Render e fazer o deploy.
+- Terminar o deploy no Render e conferir a API por fora.
 - Revisar as premissas da estimativa de valor.
 - Usar as três ferramentas do MCP no Claude Desktop.
 - O David escreve as 10 mensagens da máscara sem abrir `src/v5/mascara.py` nem `tests/v5/test_mascara.py`; depois, medir e registrar a primeira rodada sem reajuste.
 - Curso do FastAPI e a prova, antes do critério de saída.
-- Confirmar no cadastro o limite de memória do plano gratuito do Render.
