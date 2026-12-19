@@ -622,6 +622,11 @@
 - README final: a v5, a tabela com as medidas de cada versão e as limitações. O README da v4 foi para `docs/v4/README.md`.
 - GIF da v5 (`docs/v5/prumo_v5.gif`): não é gravação de tela. O Claude redesenhou a saída real de `conferencia_mcp.md`, com o tempo de espera cortado, e a legenda do README diz isso.
 
+- Commit `89dbf32`: README final, GIF e servidor MCP conferido.
+- Curso da v5: as cinco páginas do tutorial do FastAPI, com perguntas sobre o código do Prumo, e a prova respondida. Exercício de quebrar e consertar: trocar o perfil exigido pela `/sugerir` derrubou 12 testes; desfeita a troca, os 29 do arquivo voltaram a passar.
+- Estimativa de valor: as premissas continuam sendo hipóteses do Claude, sem validação de quem conhece a área. O documento passou a mostrar a conta com 200 horas de integração, além das 80.
+- **v5 encerrada.** É a última versão do Prumo. As melhorias conhecidas estão em "Próximos passos", no README.
+
 ### Decisões tomadas (implementação)
 - **Lista de funções permitidas, e não proibidas.** No Postgres, `query_to_xml` executa uma consulta escrita dentro de um texto e passaria por uma conferência só de tabelas.
 - **`CURRENT_DATE` e `now()` são recusados:** "hoje" é a data de corte dos dados.
@@ -629,6 +634,3 @@
 - **O uso no Claude Desktop saiu da v5** (decisão do David). No lugar, um cliente de teste usa o servidor MCP. O README diz isso nas limitações.
 - **Os furos da máscara ficam como limitação,** e não viram uma segunda versão (decisão do David). As 10 mensagens foram escritas por ele.
 
-### Pendências
-- Revisar as premissas da estimativa de valor.
-- Curso do FastAPI e a prova, antes do critério de saída.

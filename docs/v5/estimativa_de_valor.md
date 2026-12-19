@@ -40,6 +40,15 @@ Por isso, a v5 **não cria um ganho novo: ela permite colher o da v3**, que no t
 
 **Com 30 atendentes e o cenário baixo, a v5 não se paga no primeiro ano,** e nos seguintes sobra quase nada. A decisão depende de medir o ganho real por atendente num piloto, antes de pagar a integração.
 
+**A hipótese mais frágil é a H4.** Ninguém do projeto tem experiência com integração de sistemas numa empresa financeira, e as 80 horas não incluem aprovação de segurança, homologação nem fila da TI. Se forem 200 horas:
+
+| Integração | Custo no primeiro ano | Equilíbrio no primeiro ano, do cenário baixo ao alto |
+|---|---|---|
+| 80 horas | R$ 21.180 | 51 a 3 atendentes |
+| 200 horas | R$ 35.580 | 85 a 5 atendentes |
+
+O número certo vem da TI da Vereda, antes de decidir a integração.
+
 ## 4. O que não está na conta
 
 - O ganho da v1 (triagem) e da v2 (perguntas da gestão), que usam a mesma API.
