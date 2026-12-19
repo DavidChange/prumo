@@ -1,0 +1,22 @@
+# Sobe o Postgres com pgvector no computador: docker compose up -d
+# A senha abaixo serve só para este banco local, com dados fictícios. A porta só abre para o
+# próprio computador (127.0.0.1). No Neon, o endereço e a senha ficam no .env (DATABASE_URL).
+services:
+  banco:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: prumo
+      POSTGRES_PASSWORD: prumo_local
+      POSTGRES_DB: prumo
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - dados_do_banco:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U prumo -d prumo"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  dados_do_banco:

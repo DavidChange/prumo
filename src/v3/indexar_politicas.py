@@ -11,9 +11,6 @@ import os
 from pathlib import Path
 from typing import Callable
 
-import chromadb
-from chromadb.config import Settings
-from chromadb.errors import NotFoundError
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
@@ -77,7 +74,12 @@ def embeddings_gemini(textos: list[str], cliente=None) -> list[list[float]]:
 # ==============================================================================
 # PASSO 4: Abrir o Chroma (sem telemetria e sem modelo de embedding próprio)
 # ==============================================================================
+# O chromadb é importado dentro das funções que o usam: a API da v5 aproveita a defesa da v4,
+# que passa por este arquivo, e não precisa do Chroma instalado.
 def abrir_chroma(pasta: Path = PASTA_CHROMA):
+    import chromadb
+    from chromadb.config import Settings
+
     return chromadb.PersistentClient(path=str(pasta), settings=Settings(anonymized_telemetry=False))
 
 
@@ -90,6 +92,8 @@ def indexar(
     pasta: Path = PASTA_CHROMA,
 ) -> int:
     """Grava os trechos no Chroma e devolve quantos ficaram na coleção."""
+    from chromadb.errors import NotFoundError
+
     cliente = abrir_chroma(pasta)
     try:
         cliente.delete_collection(NOME_COLECAO)

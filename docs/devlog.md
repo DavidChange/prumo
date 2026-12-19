@@ -561,7 +561,23 @@
 - A regra da v4 para número pessoal confunde data seguida de valor com documento ("paguei em 01/12/2026 1500 reais"). A máscara usa formatos próprios, mais exatos. Na conferência da resposta, a regra da v4 continua como está: o pior efeito é recusar uma sugestão boa.
 - **Suposição corrigida:** o plano de memória contava com uma imagem sem o Chroma, mas a defesa da v4 depende da v3, que carrega o Chroma ao ser importada. Aprovado carregar o Chroma só dentro das funções que o usam, em `src/v3/indexar_politicas.py`, sem mudar prompt, busca ou conferências. A alteração vai em commit próprio.
 
+### 19/12/2026
+- Commit `27f82f2`: problema e escopo da v5.
+- Código da migração (passo 3), escrito e testado pelo Claude no container, com Postgres 16 e pgvector:
+  - `docker-compose.yml`: Postgres com pgvector no computador, com a porta aberta só para a própria máquina.
+  - `src/v5/banco.py`: conexão, tabelas com datas de verdade e conversão de `Decimal` e `date`.
+  - `src/v5/migrar_banco.py`: copia os tickets do SQLite e os 40 trechos do Chroma, com os mesmos vetores, numa transação só.
+  - `src/v5/buscar_postgres.py`: a busca da v3 no pgvector, com a mesma entrada e a mesma saída.
+  - `src/v5/provar_migracao.py`: as etapas 1 a 3 da prova.
+- `src/v3/indexar_politicas.py`: o Chroma passou a ser importado só dentro das duas funções que o usam. Um teste confere que a defesa da v4 e a busca nova não carregam o Chroma.
+- Resultado no container: etapa 1 (200 tickets, 1 parâmetro e 40 trechos) e etapa 2 (26 consultas, 8 delas reescritas para o Postgres) sem nenhuma diferença. 326 testes passaram: os 306 anteriores e 20 novos. Sem o Postgres no ar, 5 são pulados.
+- Ensaio da etapa 3, com 200 vetores que não são as perguntas do gabarito (os 40 dos trechos e 160 misturas deles): Chroma e Postgres devolveram os mesmos trechos, na mesma ordem. A prova que vale, com as 30 perguntas da v3, depende de gerar os vetores delas com a API no Mac.
+
+- **Migração provada no Mac** (Docker, Postgres 17 com pgvector): etapas 1 a 3 sem nenhuma diferença (`resultados/v5/migracao.md`) e 326 testes passando, nenhum pulado.
+- Conferência extra do Claude: a busca no Postgres devolve os mesmos 3 trechos, na mesma ordem, que a rodada publicada na v3 (`resultados/v3/respostas.jsonl`), nas 30 perguntas. Como o modelo recebe os mesmos trechos, as respostas da v3 não precisam ser rodadas de novo.
+- Os vetores das 30 perguntas ficam no repositório (`data/v5/vetores_perguntas.npz`) para a etapa 3 ser repetida sem API.
+- Máscara (passo 4): o Claude escreveu o código antes de ver as 10 mensagens do David, e o David escreve as mensagens antes de ver o código. A versão medida na primeira rodada é a de SHA-256 iniciado em `e87b8f7f4b14f23d`.
+
 ### Pendências
-- Instalar o Docker no Mac e subir o Postgres com pgvector.
-- Alterar `src/v3/indexar_politicas.py` e conferir os 306 testes.
+- O David escreve as 10 mensagens da máscara; depois, medir e registrar a primeira rodada sem reajuste.
 - Confirmar no cadastro o limite de memória do plano gratuito do Render.
