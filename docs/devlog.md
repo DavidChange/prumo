@@ -617,13 +617,18 @@
   - código de segurança do cartão (CVV), que não estava no escopo.
 - No sentido contrário, um celular com DDD, sem pontuação, vira `[CPF]`. O dado some do mesmo jeito, só com o nome errado.
 
+- Commit `700d516`: medida da máscara e os furos conhecidos.
+- **Servidor MCP de ponta a ponta: 3 de 3** (`resultados/v5/conferencia_mcp.md`). `src/v5/conferir_mcp.py` abre o servidor por stdio, como um assistente abriria, e usa as três ferramentas contra a API pública.
+- README final: a v5, a tabela com as medidas de cada versão e as limitações. O README da v4 foi para `docs/v4/README.md`.
+- GIF da v5 (`docs/v5/prumo_v5.gif`): não é gravação de tela. O Claude redesenhou a saída real de `conferencia_mcp.md`, com o tempo de espera cortado, e a legenda do README diz isso.
+
 ### Decisões tomadas (implementação)
 - **Lista de funções permitidas, e não proibidas.** No Postgres, `query_to_xml` executa uma consulta escrita dentro de um texto e passaria por uma conferência só de tabelas.
 - **`CURRENT_DATE` e `now()` são recusados:** "hoje" é a data de corte dos dados.
 - **Uma sugestão reprovada sai da API só com o motivo,** sem o texto.
+- **O uso no Claude Desktop saiu da v5** (decisão do David). No lugar, um cliente de teste usa o servidor MCP. O README diz isso nas limitações.
+- **Os furos da máscara ficam como limitação,** e não viram uma segunda versão (decisão do David). As 10 mensagens foram escritas por ele.
 
 ### Pendências
 - Revisar as premissas da estimativa de valor.
-- Usar as três ferramentas do MCP no Claude Desktop.
-- Decidir se os furos da máscara são corrigidos numa segunda versão. As duas notas seriam publicadas.
 - Curso do FastAPI e a prova, antes do critério de saída.
