@@ -601,13 +601,19 @@
 - **Dados no Neon** (plano gratuito, Ohio, Postgres 18): etapas 1 a 3 da prova sem nenhuma diferença (`resultados/v5/migracao_neon.md`). `src/v5/preparar_deploy.py` cria o usuário leitor, migra e prepara as variáveis do Render sem mostrar nenhuma. A chave da Anthropic não vai para o Render, porque só o juiz da v4 a usa.
 - Render: 512 MB de memória confirmados na tela do plano gratuito, com 0,1 de CPU. O serviço lê o repositório público, sem acesso à conta do GitHub; por isso, cada publicação é manual.
 
+- Commit `382f2be`: dados no Neon e preparação do deploy.
+- **API no ar:** https://prumo-283v.onrender.com (documentação em `/docs`). O primeiro deploy levou 1 min 21 s.
+- **Conferência por fora:** 7 de 7 certas (`resultados/v5/conferencia_publico.md`). Sem chave e com chave errada, as três rotas recusam com 401; com a chave do outro perfil, 403. Com o serviço acordado, uma chamada de cada: `/sugerir` 2,5 s, `/classificar` 0,7 s e `/perguntar` 3,3 s.
+- **Primeiro acesso com o serviço dormindo: 46,5 s,** uma medida, na rota `/saude`, que não usa banco nem modelo. O Render desligou o serviço depois de cerca de 15 minutos sem pedidos. Enquanto ele acorda, o navegador mostra uma página de espera do Render, com código 503.
+- A memória em produção não foi medida: o Render só mostra esse gráfico em plano pago. Vale a medida do Docker (220 MB de 512 MB).
+- **Suposição corrigida:** a decisão 3 contava com um deploy sem cartão, mas o Render pediu um para verificação, mesmo no plano gratuito. O serviço está no plano gratuito; com o cartão cadastrado, uso acima da cota gratuita pode ser cobrado.
+
 ### Decisões tomadas (implementação)
 - **Lista de funções permitidas, e não proibidas.** No Postgres, `query_to_xml` executa uma consulta escrita dentro de um texto e passaria por uma conferência só de tabelas.
 - **`CURRENT_DATE` e `now()` são recusados:** "hoje" é a data de corte dos dados.
 - **Uma sugestão reprovada sai da API só com o motivo,** sem o texto.
 
 ### Pendências
-- Terminar o deploy no Render e conferir a API por fora.
 - Revisar as premissas da estimativa de valor.
 - Usar as três ferramentas do MCP no Claude Desktop.
 - O David escreve as 10 mensagens da máscara sem abrir `src/v5/mascara.py` nem `tests/v5/test_mascara.py`; depois, medir e registrar a primeira rodada sem reajuste.

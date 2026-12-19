@@ -75,6 +75,7 @@ Alternativa avaliada: migrar só as políticas e manter os tickets no SQLite. Me
 **Decisão 3 — Deploy: API no Render e Postgres no Neon, os dois no plano gratuito** (validada em 16/12/2026; preços pesquisados no mesmo dia).
 
 - Custo esperado: US$ 0 por mês, dentro do teto de cerca de US$ 10 somando a API de LLM.
+- Correção de 19/12/2026: o Render pediu um cartão para verificação, mesmo no plano gratuito. Uso acima da cota gratuita pode ser cobrado.
 - O Postgres gratuito do Render não é usado porque expira em 30 dias. O plano gratuito do Neon não tem prazo e aceita pgvector.
 - **Limitação:** no plano gratuito, a API dorme depois de 15 minutos sem acesso, e o primeiro acesso demora cerca de um minuto. O README avisa.
 - **Antes do deploy:** medir no Docker a memória que a API usa. O limite do plano gratuito é de 512 MB pelo que se sabe hoje, a confirmar no cadastro.
