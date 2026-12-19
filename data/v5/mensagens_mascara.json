@@ -1,0 +1,12 @@
+[
+  {"id": "M01", "mensagem": "oi, queria confirmar o status da minha conta, meu cpf e 349.812.507-26", "esperado": "oi, queria confirmar o status da minha conta, meu cpf e [CPF]"},
+  {"id": "M02", "mensagem": "Fiz uma compra ontem e deu erro, segue o numero do meu cartao: 5234 9012 3456 7810. Pode verificar?", "esperado": "Fiz uma compra ontem e deu erro, segue o numero do meu cartao: [CARTÃO]. Pode verificar?"},
+  {"id": "M03", "mensagem": "Sou representante da empresa com cnpj 45.678.901/0001-23 e gostaria de saber como pedir a segunda via do cartao corporativo.", "esperado": "Sou representante da empresa com cnpj [CNPJ] e gostaria de saber como pedir a segunda via do cartao corporativo."},
+  {"id": "M04", "mensagem": "Esqueci de anotar, mas minha senha do aplicativo é 847291 e nao estou conseguindo entrar mais.", "esperado": "Esqueci de anotar, mas minha senha do aplicativo é [SENHA] e nao estou conseguindo entrar mais."},
+  {"id": "M05", "mensagem": "Preciso cancelar o seguro do meu cartao 4539-8812-0045-1923, pode me ajudar com isso?", "esperado": "Preciso cancelar o seguro do meu cartao [CARTÃO], pode me ajudar com isso?"},
+  {"id": "M06", "mensagem": "Segue meus dados sem pontuacao mesmo: cpf 98765432100. Onde encontro o informe de rendimentos?", "esperado": "Segue meus dados sem pontuacao mesmo: cpf [CPF]. Onde encontro o informe de rendimentos?"},
+  {"id": "M07", "mensagem": "Paguei o boleto de R$ 1.250,90 no dia 14/12/2026 e ainda não caiu no aplicativo, o que eu faço?", "esperado": null},
+  {"id": "M08", "mensagem": "Abri uma reclamação pelo protocolo 2026121800492 e me deram o prazo de 5 dias úteis, mas já passou e não tive retorno.", "esperado": null},
+  {"id": "M09", "mensagem": "Fiz uma compra no débito de 48,50 reais em 02/12/2026 que eu não reconheço, quero contestar.", "esperado": null},
+  {"id": "M10", "mensagem": "Minha fatura vence dia 10/01/2027 e o valor total está em R$ 3.400,00, posso parcelar em 6 vezes?", "esperado": null}
+]

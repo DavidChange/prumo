@@ -608,6 +608,15 @@
 - A memória em produção não foi medida: o Render só mostra esse gráfico em plano pago. Vale a medida do Docker (220 MB de 512 MB).
 - **Suposição corrigida:** a decisão 3 contava com um deploy sem cartão, mas o Render pediu um para verificação, mesmo no plano gratuito. O serviço está no plano gratuito; com o cartão cadastrado, uso acima da cota gratuita pode ser cobrado.
 
+- Commit `0accf27`: registro da API no ar.
+- **Máscara nas 10 mensagens novas, primeira rodada, sem ajuste: 10 de 10** (`resultados/v5/mascara.md`). As 6 com CPF, CNPJ, cartão ou senha saíram mascaradas, e as 4 só com valores, datas e protocolo saíram idênticas. O código medido é o congelado antes das mensagens (SHA-256 iniciado em `e87b8f7f4b14f23d`).
+- **O 10 de 10 não quer dizer que a máscara pega tudo.** As mensagens usam os formatos mais comuns. Numa busca por furos feita depois pelo Claude, estes passaram sem máscara:
+  - CPF só com o hífen (`349812507-26`) ou com os dígitos separados um a um, e CNPJ sem os pontos (`45678901/0001-23`);
+  - cartão com espaços irregulares (`5234 9012 34567810`);
+  - senha com palavras fora da lista no meio ("a senha que uso é 847291") ou entre vírgulas;
+  - código de segurança do cartão (CVV), que não estava no escopo.
+- No sentido contrário, um celular com DDD, sem pontuação, vira `[CPF]`. O dado some do mesmo jeito, só com o nome errado.
+
 ### Decisões tomadas (implementação)
 - **Lista de funções permitidas, e não proibidas.** No Postgres, `query_to_xml` executa uma consulta escrita dentro de um texto e passaria por uma conferência só de tabelas.
 - **`CURRENT_DATE` e `now()` são recusados:** "hoje" é a data de corte dos dados.
@@ -616,5 +625,5 @@
 ### Pendências
 - Revisar as premissas da estimativa de valor.
 - Usar as três ferramentas do MCP no Claude Desktop.
-- O David escreve as 10 mensagens da máscara sem abrir `src/v5/mascara.py` nem `tests/v5/test_mascara.py`; depois, medir e registrar a primeira rodada sem reajuste.
+- Decidir se os furos da máscara são corrigidos numa segunda versão. As duas notas seriam publicadas.
 - Curso do FastAPI e a prova, antes do critério de saída.
